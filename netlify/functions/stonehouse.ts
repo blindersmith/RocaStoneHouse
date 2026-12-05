@@ -43,12 +43,15 @@ export default async (request: Request) => {
       }
     }
     const result = await handle(request.method, path, body, request.headers.get('x-admin-key') ?? '', blobStore(), adminLogin(process.env));
-    return json(result.status, result.body);
+    // which dates are taken is public (the calendar shows it), so other sites
+    // may read it: the portfolio's site check asks it whether the site works
+    const open = request.method === 'GET' && path === '/api/stonehouse/availability';
+    return json(result.status, result.body, open ? { 'access-control-allow-origin': '*' } : {});
   } catch (error) {
     console.error('stonehouse function failed', error);
     return json(503, { error: 'unavailable' });
   }
 };
 
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...extra } });

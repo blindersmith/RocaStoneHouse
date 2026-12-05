@@ -12,6 +12,14 @@
 [functions]
   node_bundler = "esbuild"
 
+# The site's public files may be read by other sites (no cookies, nothing
+# private): the portfolio's site check loads the page and its script to see
+# that the site works. The admin page's data needs the login either way.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
 # Rules run top to bottom and stop at the first match. Real files (photos,
 # version.json, admin/index.html) are served before any of these.
 
