@@ -70,7 +70,10 @@ export function makeRequest(layout: string, selection: Selection, contact: Conta
 const formEndpoint = import.meta.env.BASE_URL;
 const isLocal = () => import.meta.env.DEV || /^(localhost|127\.|\[::1\])/.test(location.hostname);
 
-/** Sends a booking request two ways at once: an email to the owner (through
+/** The time asked for was booked by someone else while the page was open. */
+export class TimeTaken extends Error {}
+
+/** Sends a booking request two ways: an email to the owner (through
  *  Netlify Forms) and a record on the owner's admin page, both under the same
  *  request number. It has gone through if either one did. Nothing is charged:
  *  payment is arranged directly once the owner confirms. */
@@ -100,16 +103,21 @@ export async function sendRequest(draft: Request): Promise<Request> {
       total: r.total,
       dueNow: q?.dueNow,
     }),
-  }).then((res) => res.ok, () => false);
-  const email = isLocal()
-    ? Promise.resolve(false)
-    : fetch(formEndpoint, {
+  }).then((res) => (res.status === 409 ? 'taken' : res.ok ? 'saved' : 'failed'), () => 'failed' as const);
+  // the record goes first: if that time was booked meanwhile, nothing is sent
+  // and the owner gets no email for it. If the bookings can't be reached at
+  // all, the email still goes, so the request isn't lost.
+  const outcome = await record;
+  if (outcome === 'taken') throw new TimeTaken();
+  r.saved = outcome === 'saved';
+  r.emailed = isLocal()
+    ? false
+    : await fetch(formEndpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         // empty fields (no event on a stay) stay out of the email
         body: new URLSearchParams({ 'form-name': 'booking-request', ...Object.fromEntries(Object.entries(emailFields(r)).filter(([, v]) => v)) }).toString(),
       }).then((res) => res.ok, () => false);
-  [r.saved, r.emailed] = await Promise.all([record, email]);
   if (!r.saved && !r.emailed) throw new Error('not sent');
   save(r);
   return r;

@@ -40,12 +40,33 @@ This builds the site, serves the build and runs these suites:
 - **phone sizes**: the whole journey at 320, 375, 393 and 430px, screen by
   screen into `qa/out/mobile`; fails on sideways scroll, form text under
   16px and tap targets under 40px.
+- **booked dates**: booked evenings, mornings and full days on every
+  calendar, phone and desktop; the API refuses a clash; the admin can't book
+  over a booking; a booking page left open can't request a time booked
+  meanwhile. Requests go through the API (no email) and are deleted after.
+- **admin both ways, and the email**: every admin action on an iPhone in the
+  Facebook browser and on a desktop: sign in, the card, the note, new →
+  contacted → booked and back (Undo booked, Decline, Reopen), a clash
+  refused, Delete (declined only), a tab left open on a deleted request, a
+  dropped connection, Refresh, the tile counts, sign out. Then the owner's
+  email: exactly one per request, after the record is saved, only with
+  fields the Netlify form declares; none for a time booked meanwhile, and
+  none for anything the admin does. Locally the page is opened as if it were
+  live, so the email is sent from the page and caught before it leaves.
 
 Each suite ends with `SUITE PASSED` or `SUITE FAILED`; read that line, not
 just the next suite's header.
 
 The owner's bookings desk is `/admin` (login in Netlify env:
-`STONEHOUSE_ADMIN_USER`, `STONEHOUSE_ADMIN_PASSWORD`; locally `local-admin`).
+`STONEHOUSE_ADMIN_USER`, the owner's email, and `STONEHOUSE_ADMIN_PASSWORD`;
+locally from `.env`, or `local-admin`). A declined request can be deleted for
+good; a booked one must be undone and declined first.
+
+**After every push to main, check the live site** (it takes about a minute to
+deploy): `node qa/booked.mjs https://rocastonehouse.com --live` (no email) and
+`node qa/flows.mjs https://rocastonehouse.com --live`, which sends the owner
+one real email from "TEST - admin flow" through the booking page. Both delete
+everything they made.
 
 The deep run and the bug button both include **nothing shows through**: they
 scroll the page and fail if text or photos show through any sticky or fixed

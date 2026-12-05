@@ -21,7 +21,7 @@ function page({ title, description, image, path }) {
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${origin}${base}${path}" />
-    <meta property="og:image" content="${origin}${base}/photos/${image}-og.jpg" />
+    <meta property="og:image" content="${origin}${base}/photos/${image}-og.jpg?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />

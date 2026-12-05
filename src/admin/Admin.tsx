@@ -130,7 +130,7 @@ export default function Admin() {
           {error}
         </p>
       )}
-      {list === null ? <p className="a-loading">Loading bookings…</p> : <Desk list={list} login={login} onChanged={(b) => setList(list.map((x) => (x.ref === b.ref ? b : x)))} />}
+      {list === null ? <p className="a-loading">Loading bookings…</p> : <Desk list={list} login={login} onChanged={(b) => setList(list.map((x) => (x.ref === b.ref ? b : x)))} onDeleted={(ref) => setList(list.filter((x) => x.ref !== ref))} />}
     </div>
   );
 }
@@ -198,7 +198,7 @@ function SignIn({ error, onSignedIn }: { error: string | null; onSignedIn: (key:
   );
 }
 
-function Desk({ list, login, onChanged }: { list: Booking[]; login: string; onChanged: (b: Booking) => void }) {
+function Desk({ list, login, onChanged, onDeleted }: { list: Booking[]; login: string; onChanged: (b: Booking) => void; onDeleted: (ref: string) => void }) {
   const [filter, setFilter] = useState<Filter>('new');
   const [sort, setSort] = useState<Sort>('newest');
   const [q, setQ] = useState('');
@@ -265,7 +265,7 @@ function Desk({ list, login, onChanged }: { list: Booking[]; login: string; onCh
       ) : (
         <div className="a-list">
           {shown.map((b) => (
-            <Card key={b.ref} b={b} login={login} onChanged={onChanged} />
+            <Card key={b.ref} b={b} login={login} onChanged={onChanged} onDeleted={onDeleted} />
           ))}
         </div>
       )}
@@ -273,12 +273,28 @@ function Desk({ list, login, onChanged }: { list: Booking[]; login: string; onCh
   );
 }
 
-function Card({ b, login, onChanged }: { b: Booking; login: string; onChanged: (b: Booking) => void }) {
+function Card({ b, login, onChanged, onDeleted }: { b: Booking; login: string; onChanged: (b: Booking) => void; onDeleted: (ref: string) => void }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState(b.note);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [confirmBook, setConfirmBook] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  /** Deletes a declined request for good (tests, spam). */
+  async function remove() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await api(`/requests/${b.ref}/delete`, login, {});
+      if (r.ok) return onDeleted(b.ref);
+      setErr((r.data as { error?: string }).error ?? 'That didn’t delete. Try again.');
+    } catch {
+      setErr('That didn’t delete. Check the connection.');
+    }
+    setBusy(false);
+    setConfirmDelete(false);
+  }
 
   async function update(change: { status?: Status; note?: string }) {
     setBusy(true);
@@ -388,7 +404,17 @@ function Card({ b, login, onChanged }: { b: Booking; login: string; onChanged: (
       )}
 
       <div className="a-status">
-        {confirmBook ? (
+        {confirmDelete ? (
+          <div className="a-confirm">
+            <span>Delete {b.ref} for good? It can’t be undone.</span>
+            <button type="button" className="btn-primary a-delete" disabled={busy} onClick={remove}>
+              Yes, delete
+            </button>
+            <button type="button" className="a-btn a-btn--ghost" onClick={() => setConfirmDelete(false)}>
+              Cancel
+            </button>
+          </div>
+        ) : confirmBook ? (
           <div className="a-confirm">
             <span>Mark as booked? These dates will show as booked on the site.</span>
             <button type="button" className="btn-primary" disabled={busy} onClick={() => update({ status: 'booked' })}>
@@ -418,6 +444,11 @@ function Card({ b, login, onChanged }: { b: Booking; login: string; onChanged: (
             {(b.status === 'booked' || b.status === 'declined') && (
               <button type="button" className="a-btn a-btn--ghost" disabled={busy} onClick={() => update({ status: 'contacted' })}>
                 {b.status === 'booked' ? 'Undo booked (frees the dates)' : 'Reopen'}
+              </button>
+            )}
+            {b.status === 'declined' && (
+              <button type="button" className="a-btn a-btn--ghost a-delete-btn" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                Delete
               </button>
             )}
           </>

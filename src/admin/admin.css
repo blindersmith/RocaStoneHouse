@@ -368,6 +368,13 @@
   flex: 1 1 100%;
   font-weight: 600;
 }
+/* deleting is for good: it reads as a warning, not another step */
+.a-delete-btn {
+  color: #b42318;
+}
+.a-status .btn-primary.a-delete {
+  background: #b42318;
+}
 .a-details {
   display: grid;
   gap: 10px;

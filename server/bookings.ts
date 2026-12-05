@@ -54,6 +54,8 @@ export interface BookingStore {
   all(): Promise<Booking[]>;
   get(ref: string): Promise<Booking | null>;
   put(b: Booking): Promise<void>;
+  /** Removes one for good (a declined test or spam request). */
+  remove(ref: string): Promise<void>;
 }
 
 export interface ApiResult {
@@ -195,6 +197,9 @@ export async function handle(method: string, path: string, body: unknown, adminK
   if (p === '/requests' && method === 'POST') {
     const b = parseRequest(body);
     if (typeof b === 'string') return { status: b === 'spam' ? 200 : 400, body: b === 'spam' ? { ref: makeRef() } : { error: b } };
+    // a time that's already booked can't be requested (a page open since
+    // before it was booked would still offer it)
+    if (clash(b, (await store.all()).filter((o) => o.status === 'booked'))) return { status: 409, body: { error: 'That time is already booked.' } };
     // Keep the number the visitor's email already carries, unless it's taken
     const asked = (body as { ref?: unknown }).ref;
     b.ref = typeof asked === 'string' && /^SH-[A-Z2-9]{6}$/.test(asked) && !(await store.get(asked)) ? asked : makeRef();
@@ -230,6 +235,16 @@ export async function handle(method: string, path: string, body: unknown, adminK
       const all = await store.all();
       all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       return { status: 200, body: { requests: all } };
+    }
+    // delete for good: only a declined request, so a booking can't be lost by
+    // a slip (decline it first, which also frees its dates)
+    const del = p.match(/^\/admin\/requests\/(SH-[A-Z0-9]{6})\/delete$/);
+    if (del && method === 'POST') {
+      const b = await store.get(del[1]);
+      if (!b) return { status: 404, body: { error: 'no such request' } };
+      if (b.status !== 'declined') return { status: 409, body: { error: 'Decline it first: only declined requests can be deleted.' } };
+      await store.remove(b.ref);
+      return { status: 200, body: { deleted: b.ref } };
     }
     const m = p.match(/^\/admin\/requests\/(SH-[A-Z0-9]{6})$/);
     if (m && method === 'POST') {

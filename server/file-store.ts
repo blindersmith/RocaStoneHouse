@@ -30,5 +30,13 @@ export function createFileStore(file: string): BookingStore {
         await writeFile(tmp, JSON.stringify(data, null, 2));
         await rename(tmp, file);
       }),
+    remove: (ref) =>
+      run(async () => {
+        const data = await load();
+        delete data[ref];
+        const tmp = file + '.tmp';
+        await writeFile(tmp, JSON.stringify(data, null, 2));
+        await rename(tmp, file);
+      }),
   };
 }

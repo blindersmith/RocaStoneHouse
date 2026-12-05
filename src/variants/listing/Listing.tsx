@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { property, galleryOrder, sections } from '../../data/property';
-import { About, Amenities, BookingOptions, Facts, History, HostContact, IdealFor, Location, PriceFrom, StayText, ThingsToKnow, TimeBlocks, VenueText, WeddingCard, WeddingDetails } from '../../components/Content';
+import { About, Amenities, BookingOptions, Facts, History, HostContact, IdealFor, Location, StayText, ThingsToKnow, TimeBlocks, VenueText, WeddingCard, WeddingDetails } from '../../components/Content';
 import { fromPrices, money, hourly } from '../../data/pricing';
 import { Photo } from '../../components/Photo';
 import { Lightbox } from '../../components/Lightbox';
@@ -163,7 +163,6 @@ function ListingPage() {
             <section className="l-sec l-headline">
               <h2>Event venue in Roca, Nebraska</h2>
               <Facts className="l-facts" />
-              <PriceFrom />
             </section>
 
             <section className="l-sec l-host">
@@ -194,16 +193,6 @@ function ListingPage() {
             </section>
 
             <section className="l-sec">
-              <h2>{sections.stay}</h2>
-              <StayText />
-            </section>
-
-            <section className="l-sec">
-              <h2>{sections.amenities}</h2>
-              <Amenities className="l-amen" />
-            </section>
-
-            <section className="l-sec">
               <h2>{sections.venue}</h2>
               <div className="l-venue">
                 <Photo name="venue" sizes="(min-width: 900px) 50vw, 100vw" className="l-venue-art" />
@@ -216,6 +205,11 @@ function ListingPage() {
               <a href="#dates" className="l-btn-outline">
                 Check venue dates
               </a>
+            </section>
+
+            <section className="l-sec">
+              <h2>{sections.amenities}</h2>
+              <Amenities className="l-amen" />
             </section>
 
             <section className="l-sec" id="dates">
@@ -239,6 +233,11 @@ function ListingPage() {
                   Clear dates
                 </button>
               )}
+            </section>
+
+            <section className="l-sec">
+              <h2>{sections.stay}</h2>
+              <StayText />
             </section>
 
             <section className="l-sec">

@@ -17,6 +17,9 @@ function blobStore(): BookingStore {
     put: async (b) => {
       await store.setJSON(key(b.ref), b);
     },
+    remove: async (ref) => {
+      await store.delete(key(ref));
+    },
   };
 }
 

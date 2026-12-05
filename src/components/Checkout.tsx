@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { money, payments, venueFees } from '../data/pricing';
 import { problem, quote, type Quote, type Selection } from '../lib/booking';
-import { makeRequest, sendRequest, type Contact } from '../lib/submit';
+import { makeRequest, sendRequest, TimeTaken, type Contact } from '../lib/submit';
+import { loadAvailability } from '../data/availability';
 import { property } from '../data/property';
 import { Icon } from './Icon';
 
@@ -143,15 +144,22 @@ export function useSubmit(layout: string, base: string) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function submit(s: Selection, c: Contact) {
-    const why = problem(s) ?? contactProblem(c);
-    if (why) return setError(why);
+    const early = contactProblem(c) ?? problem(s);
+    if (early) return setError(early);
     setError(null);
     setSending(true);
     try {
+      // the page may have been open a while: check the time is still free now
+      await loadAvailability();
+      const why = problem(s);
+      if (why) return setError(why);
       const r = await sendRequest(makeRequest(layout, s, c));
       navigate(`${base}/confirmed/${r.ref}`, { state: r });
-    } catch {
-      setError(`We couldn’t send that. Check your connection and try again${property.host.phone ? `, or call ${property.host.phone}` : ''}.`);
+    } catch (e) {
+      if (e instanceof TimeTaken) {
+        loadAvailability();
+        setError('That time was just booked by someone else. Please choose another date or time.');
+      } else setError(`We couldn’t send that. Check your connection and try again${property.host.phone ? `, or call ${property.host.phone}` : ''}.`);
     } finally {
       setSending(false);
     }

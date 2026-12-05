@@ -729,11 +729,28 @@ textarea {
   margin: 2px 0 0;
   font-weight: 600;
 }
-.c-from {
-  color: var(--muted);
+/* a linked fact: the whole box is the link */
+.c-fact--link {
+  position: relative;
 }
-.c-from strong {
-  color: var(--fg);
+.c-fact--link a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.c-fact--link a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.c-fact--link:hover {
+  background: var(--surface-2);
+}
+.c-fact--link a:focus-visible {
+  outline: none;
+}
+.c-fact--link:has(a:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .c-features,
 .c-amenities,
@@ -910,14 +927,25 @@ textarea {
   scroll-margin-top: calc(var(--lb) + 76px);
 }
 
-@media (min-width: 520px) {
-  .c-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* eight facts: two across, or four across when the table itself has the
+   room, 580px (a container query, so beside the desktop reserve card it stays two
+   across; browsers without them keep two across, which is still even) */
+.c-facts-wrap {
+  container-type: inline-size;
 }
-@media (min-width: 900px) {
-  .c-facts--row {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+@container (min-width: 580px) {
+  /* four across, each column as wide as its longest line (spare room shared
+     out evenly), so nothing wraps, even in the fallback font before the web
+     font arrives */
+  .c-facts {
+    grid-template-columns: repeat(4, auto);
+  }
+  .c-facts > div {
+    padding: 12px;
+  }
+  .c-facts dt,
+  .c-facts dd {
+    white-space: nowrap;
   }
 }
 /* the groups in Things to know: the heading sits on its list, gaps stay even */

@@ -114,23 +114,27 @@ export const sections = {
   options: 'Booking options',
   about: 'About this place',
   history: 'The history',
-  stay: 'Staying the night?',
-  amenities: 'Amenities',
   venue: 'The Downstairs Event Venue',
+  amenities: 'Amenities',
   book: 'Check availability',
-  know: 'Things to know',
+  stay: 'Staying the night?',
   location: 'Location',
   host: 'Meet your hosts',
+  know: 'Things to know',
 } as const;
 
-export const facts: { label: string; value: string }[] = [
+/** The quick facts table: eight, so it splits evenly two or four across.
+ *  A fact with `href` is a link (the whole box is tappable). */
+export const facts: { label: string; value: string; href?: string }[] = [
   { label: 'Inside', value: 'Up to 50' },
   { label: 'With patios', value: '100+, seasonal' },
   { label: 'Rates', value: `From ${money(fromPrices.venue)}/hr` },
   { label: 'Minimum', value: `${minHours} hours` },
   { label: 'Parking', value: '12–15 vehicles' },
   { label: 'Built', value: '1879' },
-]
+  { label: 'Weddings', value: `${money(weddingPackage.price)} weekend` },
+  { label: 'Upstairs stays', value: 'On Airbnb', href: property.stay.airbnb.url },
+];
 
 
 /** The owner's wedding weekend package, in their words (Dec 2026). */

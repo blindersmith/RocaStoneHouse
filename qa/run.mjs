@@ -11,6 +11,11 @@
 //   7. calendars.mjs every calendar (site, date sheet, Edit sheet)
 //                 shows booked stays and event slots, and frees them on cancel
 //   8. mobile.mjs the whole journey at 320, 375, 393 and 430px, one screen at a time
+//   9. booked.mjs booked evenings, mornings and full days on every calendar;
+//                 clashes refused; a page left open can't take a booked time
+//  10. flows.mjs  every admin action forwards and backwards (phone in the
+//                 Facebook browser, desktop); the owner's email sent once per
+//                 request, never for an admin action
 // Screenshots land in qa/out/ for a person (or agent) to look at.
 // usage: npm run qa            (or: npm run qa -- --no-build)
 import { spawn, execSync } from 'node:child_process';
@@ -62,6 +67,8 @@ try {
     ['booking → admin → calendar (phone + desktop)', `node qa/admin.mjs ${base} qa/out`],
     ['every calendar shows confirmed events', `node qa/calendars.mjs ${base}`],
     ['phone sizes 320–430: the whole journey', `node qa/mobile.mjs ${base} qa/out/mobile`],
+    ['booked dates close every calendar, and open again', `node qa/booked.mjs ${base}`],
+    ['every admin action both ways, and the owner email', `node qa/flows.mjs ${base}`],
   ]) {
     console.log(`\n── ${name} ──`);
     try {

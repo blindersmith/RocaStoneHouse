@@ -6,26 +6,29 @@ import { Photo } from './Photo';
 // The page's content, one component per block (class names start with c-).
 // The listing's stylesheet decides how they look.
 
-/** Six quick facts: two even rows of three, or one row of six with `row`
- *  where the layout gives them the full page width. */
-export function Facts({ className = '', row }: { className?: string; row?: boolean }) {
+/** The quick facts: eight boxes, two across on phones and four across where
+ *  the table has the room (it measures itself, so beside the desktop reserve
+ *  card it stays two across). A linked fact is tappable as a whole box. */
+export function Facts({ className = '' }: { className?: string }) {
   return (
-    <dl className={'c-facts ' + (row ? 'c-facts--row ' : '') + className}>
-      {facts.map((f) => (
-        <div key={f.label}>
-          <dt>{f.label}</dt>
-          <dd>{f.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-export function PriceFrom({ className = '' }: { className?: string }) {
-  return (
-    <p className={'c-from ' + className}>
-      Events from <strong>{money(fromPrices.venue)}</strong>/hour · Wedding weekends <strong>{money(weddingPackage.price)}</strong> · Upstairs stays on Airbnb
-    </p>
+    <div className="c-facts-wrap">
+      <dl className={'c-facts ' + className}>
+        {facts.map((f) => (
+          <div key={f.label} className={f.href ? 'c-fact--link' : undefined}>
+            <dt>{f.label}</dt>
+            <dd>
+              {f.href ? (
+                <a href={f.href} target="_blank" rel="noopener">
+                  {f.value}
+                </a>
+              ) : (
+                f.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
