@@ -19,6 +19,7 @@
 // the booking page, so jfunk@tg-1.com gets one email, from "TEST - admin
 // flow". Every other email is caught. Everything made is deleted at the end.
 // usage: node qa/flows.mjs <base> [--live]
+import { readFileSync } from 'node:fs';
 import { chromium, webkit, devices } from 'playwright';
 try { process.loadEnvFile('.env'); } catch { /* none: local-admin */ }
 
@@ -381,8 +382,10 @@ async function adminFlows(dev, browser, opts, day) {
 }
 
 // ── the owner's email ──────────────────────────────────────────────────────
+// the fields Netlify registers at deploy time, from the source: the page it
+// serves has the form rewritten down to form-name
 const declared = async () => {
-  const html = await (await fetch(base + '/')).text();
+  const html = readFileSync('index.html', 'utf8');
   const form = html.match(/<form name="booking-request"[\s\S]*?<\/form>/)?.[0] ?? '';
   return new Set([...form.matchAll(/name="([^"]+)"/g)].map((m) => m[1]));
 };
