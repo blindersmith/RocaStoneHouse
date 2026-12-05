@@ -57,7 +57,10 @@ async function main() {
   // read it back: every request from the old site must now be on the new one
   const check = await fetch(`${TO}/api/stonehouse/admin/requests`, { headers: { 'x-admin-key': newKey }, cache: 'no-store' });
   const have = new Set((await check.json()).requests.map((r) => r.ref));
-  const missing = requests.filter((r) => !have.has(r.ref)).map((r) => r.ref);
+  // stay-only requests (from when the site booked the upstairs) stay behind: stays are on Airbnb now
+  const stays = requests.filter((r) => r.kind === 'stay').map((r) => r.ref);
+  if (stays.length) console.log(`Left on the old site (stay-only, booked on Airbnb now): ${stays.join(', ')}`);
+  const missing = requests.filter((r) => r.kind !== 'stay' && !have.has(r.ref)).map((r) => r.ref);
   console.log(missing.length ? `MISSING on the new site: ${missing.join(', ')}` : 'Every request is on the new site.');
   return missing.length ? 1 : 0;
 }

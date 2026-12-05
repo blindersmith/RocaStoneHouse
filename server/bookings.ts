@@ -121,7 +121,10 @@ export function importable(raw: unknown): Booking | null {
   const ref = typeof r.ref === 'string' && /^SH-[A-Z0-9]{6}$/.test(r.ref) ? r.ref : '';
   const stamp = (v: unknown) => (typeof v === 'string' && !isNaN(Date.parse(v)) ? v : '');
   const createdAt = stamp(r.createdAt);
-  if (!ref || !createdAt || r.kind !== 'venue') return null;
+  // 'both' (stay + event) is from when the site also booked the upstairs: its
+  // event part is a venue booking. Stay-only requests belong to Airbnb now.
+  const venue = r.kind === 'venue' || (r.kind === 'both' && !!iso(r.date));
+  if (!ref || !createdAt || !venue) return null;
   const slot = SLOTS.includes(r.slot as SlotId) ? (r.slot as SlotId) : undefined;
   return {
     ref,
