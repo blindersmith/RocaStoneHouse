@@ -22,7 +22,7 @@ export const BASE = '';
 
 export default function Listing() {
   useFonts('family=Inter:wght@400;500;600;700');
-  useTitle(`${property.title} · Classic Listing`);
+  useTitle(property.title);
   return (
     <div className="variant v-listing">
       <Routes>
