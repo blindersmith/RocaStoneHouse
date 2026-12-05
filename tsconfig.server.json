@@ -1,10 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023"],
+    "lib": [
+      "ES2023"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -12,5 +16,9 @@
     "noEmit": true,
     "isolatedModules": true
   },
-  "include": ["server", "vite.config.ts"]
+  "include": [
+    "server",
+    "netlify",
+    "vite.config.ts"
+  ]
 }

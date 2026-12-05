@@ -113,6 +113,39 @@ export function parseRequest(raw: unknown, now = new Date()): Booking | string {
   return b;
 }
 
+/** A stored request from the old site, checked field by field and kept as it
+ *  was. Returns null for anything that isn't one. */
+export function importable(raw: unknown): Booking | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const ref = typeof r.ref === 'string' && /^SH-[A-Z0-9]{6}$/.test(r.ref) ? r.ref : '';
+  const stamp = (v: unknown) => (typeof v === 'string' && !isNaN(Date.parse(v)) ? v : '');
+  const createdAt = stamp(r.createdAt);
+  if (!ref || !createdAt || r.kind !== 'venue') return null;
+  const slot = SLOTS.includes(r.slot as SlotId) ? (r.slot as SlotId) : undefined;
+  return {
+    ref,
+    createdAt,
+    status: STATUSES.includes(r.status as Status) ? (r.status as Status) : 'new',
+    statusAt: stamp(r.statusAt) || createdAt,
+    note: str(r.note, 2000),
+    kind: 'venue',
+    date: iso(r.date),
+    slot,
+    hours: slot && slot !== 'fullday' ? int(r.hours, 1, 8) : undefined,
+    patio: r.patio === true,
+    guests: int(r.guests, 1, 500) ?? 1,
+    eventType: str(r.eventType, 60) || undefined,
+    name: str(r.name, 120),
+    email: str(r.email, 200),
+    phone: str(r.phone, 40),
+    message: str(r.message, 2000),
+    summary: str(r.summary, 600),
+    total: int(r.total, 0, 1_000_000) ?? 0,
+    dueNow: int(r.dueNow, 0, 1_000_000),
+  };
+}
+
 /** The venue slots a booking holds on its event day. */
 const slots = (b: Booking): SlotId[] => (!b.slot ? [] : b.slot === 'fullday' ? ['morning', 'evening', 'fullday'] : [b.slot]);
 
@@ -171,6 +204,24 @@ export async function handle(method: string, path: string, body: unknown, adminK
     if (!sameKey(adminKeyHeader, adminKey)) {
       await pause(600); // slows down guessing
       return { status: 401, body: { error: 'wrong key' } };
+    }
+    // Moving sites: requests copied in as they were (number, dates, status,
+    // note). One already here is left alone, so running it twice is harmless.
+    if (p === '/admin/import' && method === 'POST') {
+      const list = (body as { requests?: unknown })?.requests;
+      if (!Array.isArray(list) || list.length > 5000) return { status: 400, body: { error: 'requests missing' } };
+      let added = 0;
+      let skipped = 0;
+      for (const raw of list) {
+        const b = importable(raw);
+        if (!b || (await store.get(b.ref))) {
+          skipped++;
+          continue;
+        }
+        await store.put(b);
+        added++;
+      }
+      return { status: 200, body: { added, skipped } };
     }
     if (p === '/admin/requests' && method === 'GET') {
       const all = await store.all();

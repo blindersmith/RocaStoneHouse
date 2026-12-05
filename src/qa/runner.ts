@@ -14,7 +14,7 @@ interface Step {
   run: () => Promise<string | void>;
 }
 
-const BASE = import.meta.env.BASE_URL; // '/stonehouse/'
+const BASE = import.meta.env.BASE_URL; // '/'
 const STEP_MS = 90; // a beat between actions so the run can be followed
 const WIDTHS = [320, 393, 768, 1280];
 const PAGES = ['/'];
@@ -94,7 +94,7 @@ async function type(label: string, value: string, root: ParentNode = document) {
 }
 
 // Netlify may add a trailing slash to a folder's page: '/admin/' is '/admin'
-const path = () => location.pathname.replace(/^\/stonehouse/, '').replace(/(.)\/$/, '$1') || '/';
+const path = () => location.pathname.replace(/(.)\/$/, '$1') || '/';
 
 function noOverflow(doc: Document = document) {
   const de = doc.documentElement;
@@ -203,8 +203,7 @@ function plan(go: (p: string) => Promise<void>): Step[] {
     add(g, 'Every site link resolves', async () => {
       const hrefs = [...new Set([...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')!))];
       for (const h of hrefs) {
-        // '/stonehouse' and '/stonehouse/' are the same page; some servers only answer one
-        const r = await fetch(h === BASE.slice(0, -1) ? BASE : h, { cache: 'no-store' });
+        const r = await fetch(h, { cache: 'no-store' });
         if (!r.ok) throw new Error(`${h} → ${r.status}`);
       }
       return `${hrefs.length} links`;

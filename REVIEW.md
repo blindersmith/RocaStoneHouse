@@ -103,23 +103,18 @@ Check:
 
 ## 4. Publish
 
-    npm run portfolio -- "C:/Users/Bradley/live.portfolio/brad.port2"
-
-Then, in `brad.port2`, run its own checks (see its CLAUDE.md:
-`npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json
---noEmit`, `npm run lint`, `npm run check`), commit only `public/stonehouse`
-and `netlify/functions/stonehouse.ts` plus anything else you meant to change,
-and push `main`. Netlify deploys in about a minute.
+Commit and push `main`. Netlify builds it (`netlify.toml`) and publishes in
+about a minute; a failed build leaves the last good version up.
 
 Open pages update themselves: each build writes `version.json`, and an open
 tab reloads in place the next time it's in view and nobody is typing into a
-form. Old asset files are kept for two weeks, so a tab still on the previous
-build can keep loading until then.
+form. A tab still on the previous build that asks for a file the new deploy
+no longer has reloads onto the new build (`retryImport` in `src/lib/update.ts`).
 
 ## 5. Check production, read only
 
-Load `/stonehouse/` on the live site at phone and desktop size. Check
-`/stonehouse/version.json` shows the new build. Don't submit booking requests
+Load the site at phone and desktop size. Check `/version.json` shows the new
+build. Don't submit booking requests
 on production without the owner's say-so: each one emails the booking inbox
 (Netlify Forms, `booking-request`, notification set to
 `property.bookingEmail`) and lands in the admin. Remove any test request from

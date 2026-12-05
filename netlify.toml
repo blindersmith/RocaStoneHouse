@@ -1,0 +1,40 @@
+# The Roca Stone House site on its own Netlify project.
+# Netlify reads this on every push to main.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Rules run top to bottom and stop at the first match. Real files (photos,
+# version.json, admin/index.html) are served before any of these.
+
+# The bookings API, above the catch-all so it never gets the app's page.
+[[redirects]]
+  from = "/api/stonehouse/*"
+  to = "/.netlify/functions/stonehouse/:splat"
+  status = 200
+
+# The site used to live at bradlindersmith.com/stonehouse: old links keep
+# their page.
+[[redirects]]
+  from = "/stonehouse"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/stonehouse/*"
+  to = "/:splat"
+  status = 301
+
+# Every other address is a page of the app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,9 +1,8 @@
-// The live booking API: copied to the portfolio as
-// netlify/functions/stonehouse.ts by scripts/to-portfolio.mjs (with its
-// import paths rewritten), so the Stone House runs on the portfolio's
-// Netlify project. Bookings are kept in Netlify Blobs, one record each.
+// The live bookings API, on this site's own Netlify project. Bookings are
+// kept in Netlify Blobs, one record each. netlify.toml sends /api/stonehouse/*
+// here, above the catch-all that serves the app for every other address.
 import { getStore } from '@netlify/blobs';
-import { adminLogin, handle, type Booking, type BookingStore } from './bookings';
+import { adminLogin, handle, type Booking, type BookingStore } from '../../server/bookings';
 
 function blobStore(): BookingStore {
   const store = getStore({ name: 'stonehouse-bookings', consistency: 'strong' });
@@ -21,19 +20,29 @@ function blobStore(): BookingStore {
   };
 }
 
+/** The API path, whichever way the request arrived: as /api/stonehouse/...
+ *  (the address the site calls) or as the function's own address after the
+ *  rewrite. */
+export function apiPath(pathname: string): string {
+  const own = '/.netlify/functions/stonehouse';
+  return pathname.startsWith(own) ? '/api/stonehouse' + pathname.slice(own.length) : pathname;
+}
+
 export default async (request: Request) => {
   try {
+    const path = apiPath(new URL(request.url).pathname);
     let body: unknown;
     if (request.method === 'POST') {
       const text = await request.text();
-      if (text.length > 16_000) return json(413, { error: 'too large' });
+      // a booking request is small; only the admin's one-time import is big
+      if (text.length > (path.endsWith('/admin/import') ? 2_000_000 : 16_000)) return json(413, { error: 'too large' });
       try {
         body = text ? JSON.parse(text) : undefined;
       } catch {
         return json(400, { error: 'not json' });
       }
     }
-    const result = await handle(request.method, new URL(request.url).pathname, body, request.headers.get('x-admin-key') ?? '', blobStore(), adminLogin(process.env));
+    const result = await handle(request.method, path, body, request.headers.get('x-admin-key') ?? '', blobStore(), adminLogin(process.env));
     return json(result.status, result.body);
   } catch (error) {
     console.error('stonehouse function failed', error);
@@ -43,5 +52,3 @@ export default async (request: Request) => {
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-
-export const config = { path: '/api/stonehouse/*' };

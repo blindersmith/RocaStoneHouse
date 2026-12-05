@@ -32,8 +32,12 @@ async function latest(): Promise<string | null> {
   }
 }
 
+/** Someone has typed into a form. Only fields that hold typing count: a
+ *  checkbox or radio always has a value ("on"), typed or not, and its
+ *  choice lives in the URL anyway, so it survives the reload. */
 function typing(): boolean {
-  return [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([disabled]):not([type=hidden]), textarea')].some((el) => el.value.trim() !== '');
+  const typed = 'input:not([disabled]):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea';
+  return [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(typed)].some((el) => el.value.trim() !== '');
 }
 
 /** Load `path` (default: where we are) fresh from the server. A stamped URL,

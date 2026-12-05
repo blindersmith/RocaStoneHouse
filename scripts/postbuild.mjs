@@ -1,14 +1,15 @@
 // After `vite build`: give the site and the admin page their own index.html
 // with their own link preview. Facebook's scraper doesn't run JavaScript, so the title, text and
 // image it shows for a shared link have to be in the HTML that path serves.
-// Netlify serves dist/stonehouse/admin/index.html before the SPA fallback.
+// Netlify serves dist/admin/index.html before the SPA fallback.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const out = 'dist/stonehouse';
-const base = '/stonehouse';
-// PUBLIC_ORIGIN is where people see the site (netlify.toml sets it); URL is
-// Netlify's own address for the deploy, the fallback for a branch deploy.
-const origin = (process.env.PUBLIC_ORIGIN || process.env.URL || 'https://bradlindersmith.com').replace(/\/$/, '');
+const out = 'dist';
+const base = '';
+// Where people see the site. On Netlify, URL is the site's main address: the
+// netlify.app one now, and the custom domain once one is connected, with no
+// change here. PUBLIC_ORIGIN can override it.
+const origin = (process.env.PUBLIC_ORIGIN || process.env.URL || 'https://rocastonehouse.netlify.app').replace(/\/$/, '');
 
 const html = readFileSync(`${out}/index.html`, 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

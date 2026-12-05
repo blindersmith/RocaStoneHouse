@@ -1,5 +1,5 @@
 // Deep click-through of the site, phone and desktop.
-// usage: node qa/deep.mjs <base e.g. http://localhost:4318/stonehouse>
+// usage: node qa/deep.mjs <base e.g. http://localhost:4318>
 
 
 import { chromium, devices } from 'playwright';
@@ -61,14 +61,14 @@ async function contact(scope) {
   await scope.getByLabel('Email').fill('test@example.com');
 }
 async function confirmed(p) {
-  await p.waitForURL(/\/stonehouse\/confirmed\/SH-/, { timeout: 8000 });
+  await p.waitForURL(/\/confirmed\/SH-/, { timeout: 8000 });
   if (!/Request sent/.test(await p.locator('.confirmed h1').innerText())) throw new Error('no "Request sent" heading');
   const card = await p.locator('.send-card').innerText();
   if (!/\$\d/.test(card)) throw new Error('no total on confirmation: ' + card);
   if (patioPicked && !/Seasonal patios\s*Yes/i.test(card)) throw new Error('patio added but missing from confirmation: ' + card);
   patioPicked = false;
   await p.locator('.confirmed > .btn-secondary').click();
-  await p.waitForURL(/\/stonehouse\/?$/);
+  await p.waitForURL((u) => u.pathname === '/');
 }
 
 /** Fills in a date and a time block inside a scope. */
@@ -83,7 +83,7 @@ async function bookEvent(p, mobile) {
     await pickFor(dates);
     if (mobile) await tap(p.locator('.l-bar .btn-primary'));
     else await tap(p.locator('.l-reserve'));
-    await p.waitForURL(/\/stonehouse\/book/);
+    await p.waitForURL(/\/book/);
     await p.getByLabel('Type of event').selectOption({ index: 1 });
     await contact(p);
     await p.getByRole('button', { name: 'Request to book' }).click();
@@ -149,7 +149,7 @@ for (const mobile of [true, false]) {
     await step(`${dev} site: internal links resolve`, async () => {
       const hrefs = await p.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')))]);
       for (const h of hrefs) {
-        const r = await p.request.get(new URL(h.endsWith('/stonehouse') ? h + '/' : h, base).toString());
+        const r = await p.request.get(new URL(h, base).toString());
         if (r.status() >= 400) throw new Error(h + ' ' + r.status());
       }
     });
@@ -171,9 +171,9 @@ for (const mobile of [true, false]) {
       });
     // the retired design layouts' old addresses land on the site
     await step(`${dev} site: old layout addresses go to the site`, async () => {
-      for (const old of ['/otherstone', '/otherstone/royal', '/royal', '/listing']) {
+      for (const old of ['/otherstone', '/otherstone/royal', '/royal', '/listing', '/stonehouse', '/stonehouse/']) {
         await p.goto(`${base}${old}`);
-        await p.waitForURL(/\/stonehouse\/?$/);
+        await p.waitForURL((u) => u.pathname === '/');
         await p.waitForSelector('.v-listing');
       }
     });

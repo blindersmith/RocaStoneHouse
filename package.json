@@ -1,5 +1,5 @@
 {
-  "name": "stone-house-roca",
+  "name": "rocastonehouse",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,16 +8,15 @@
     "build": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview",
     "photos": "node scripts/photos.mjs",
-    "portfolio": "npm run build && node scripts/to-portfolio.mjs",
     "qa": "node qa/run.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
-    "@netlify/blobs": "^11.1.0",
     "@types/node": "^20.19.43",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",

@@ -11,7 +11,7 @@ settleAfterReload();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename="/stonehouse">
+    <BrowserRouter>
       <App />
     </BrowserRouter>
   </StrictMode>,

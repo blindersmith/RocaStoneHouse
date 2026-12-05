@@ -32,7 +32,7 @@ const port = await new Promise((res) => {
     s.close(() => res(p));
   });
 });
-const base = `http://localhost:${port}/stonehouse`;
+const base = `http://localhost:${port}`;
 const run = (cmd) => execSync(cmd, { stdio: 'inherit' });
 
 if (!process.argv.includes('--no-build')) run('npm run build');
@@ -58,7 +58,7 @@ try {
     ['pages', `node qa/shot.mjs ${base} qa/out/pages "${pages}" 320,393,768,1280`],
     ['sub-pages', `node qa/sub.mjs ${base} qa/out/sub`],
     ['bug button (the in-browser check, phone + desktop)', `node qa/bug.mjs ${base} qa/out`],
-    ['update in place', `node qa/update.mjs ${base} dist/stonehouse`],
+    ['update in place', `node qa/update.mjs ${base} dist`],
     ['booking → admin → calendar (phone + desktop)', `node qa/admin.mjs ${base} qa/out`],
     ['every calendar shows confirmed events', `node qa/calendars.mjs ${base}`],
     ['phone sizes 320–430: the whole journey', `node qa/mobile.mjs ${base} qa/out/mobile`],

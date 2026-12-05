@@ -49,7 +49,7 @@ for (const [dev, opts] of [
   await tap(dates.locator('.slot', { hasText: 'Full day' }));
   const dayStart = dayLabel.split(',').slice(0, 3).join(',');
   await tap(dev === 'phone' ? p.locator('.l-bar .btn-primary') : p.locator('.l-reserve'));
-  await p.waitForURL(/\/stonehouse\/book/);
+  await p.waitForURL(/\/book/);
   ok((await p.getByText('Party size', { exact: true }).count()) === 1 && (await p.getByText('Guests staying').count()) === 0, `${dev}: booking page asks the party size, nothing about staying`);
   await tap(p.getByRole('button', { name: 'Fewer party size' }));
   await tap(p.getByRole('button', { name: 'More party size' }));
@@ -62,7 +62,7 @@ for (const [dev, opts] of [
   await p.getByRole('button', { name: 'Request to book' }).click();
 
   // 2. sent: the confirmation shows what went to the owner
-  await p.waitForURL(/\/stonehouse\/confirmed\/SH-/);
+  await p.waitForURL(/\/confirmed\/SH-/);
   const ref = (await p.locator('.confirmed-ref strong').innerText()).trim();
   ok(/Request sent/.test(await p.locator('h1').innerText()), `${dev}: Request sent (${ref})`);
   ok((await p.locator('a[href^="mailto:"].send-go, .send-preview-toggle').count()) === 0, `${dev}: no email app step`);
@@ -74,7 +74,7 @@ for (const [dev, opts] of [
   await p.goto(`${base}/`);
   await p.locator('.l-menu-btn').click();
   await p.getByRole('menuitem', { name: 'Admin' }).click();
-  await p.waitForURL(/\/stonehouse\/admin$/);
+  await p.waitForURL(/\/admin$/);
   ok(true, `${dev}: menu → Admin opens the admin page`);
   await p.getByLabel('Username').fill(USER);
   await p.getByLabel('Password').fill('wrong');

@@ -15,14 +15,14 @@ const versionFile = (): Plugin => ({
   },
 });
 
-// The site lives at bradlindersmith.com/stonehouse, copied into the
-// portfolio's public folder, so everything is built under /stonehouse/.
+// The site is its own Netlify project (rocastonehouse.netlify.app, and its own
+// domain later), so it's built at the root.
 export default defineConfig(({ command }) => ({
-  base: '/stonehouse/',
+  base: '/',
   plugins: [react(), versionFile(), stonehouseApi()],
   define: { __BUILD_ID__: JSON.stringify(command === 'build' ? BUILD_ID : 'dev') },
   build: {
-    outDir: 'dist/stonehouse',
+    outDir: 'dist',
     emptyOutDir: true,
     // In-app browsers (Facebook, Messenger, Instagram) run on whatever WebView
     // the phone has, which can trail the current browser by a few years.

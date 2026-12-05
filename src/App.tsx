@@ -9,9 +9,10 @@ import { loadAvailability, useAvailability } from './data/availability';
 const Listing = lazy(retryImport(() => import('./variants/listing/Listing')));
 const Admin = lazy(retryImport(() => import('./admin/Admin')));
 
-/** Old addresses still land somewhere: /stonehouse/listing/... keeps its
- *  sub-page; the retired design layouts (/otherstone/..., /royal and the
- *  rest) go to the site. */
+/** Old addresses still land somewhere. The site used to live under
+ *  /stonehouse (Netlify redirects those first; this covers a local run), and
+ *  /listing/... keeps its sub-page; the retired design layouts
+ *  (/otherstone/..., /royal and the rest) go to the site. */
 function OldPath({ keep }: { keep: boolean }) {
   const { '*': rest = '' } = useParams();
   const { search, hash } = useLocation();
@@ -32,6 +33,7 @@ export function App() {
       <QAOverlay />
       <Routes>
         <Route path="/admin/*" element={<Admin />} />
+        <Route path="/stonehouse/*" element={<OldPath keep />} />
         <Route path="/listing/*" element={<OldPath keep />} />
         {RETIRED.map((slug) => (
           <Route key={slug} path={`/${slug}/*`} element={<OldPath keep={false} />} />

@@ -38,7 +38,7 @@ for (const [dev, opts] of [['phone', { ...devices['iPhone 13'] }], ['desktop', {
   await p.screenshot({ path: `${out}/bug-${dev}-report.png` });
   const head = await p.locator('.qa-sheet-head').innerText().catch(() => 'NO REPORT');
   const fails = await p.locator('.qa-fails .qa-row').allInnerTexts().catch(() => []);
-  const back = after.url === '/stonehouse' + start && after.signedIn;
+  const back = after.url === start && after.signedIn;
   console.log(`${dev}: ${head.replace(/\n/g, ' | ')}`);
   console.log(`${dev}: returned to ${after.url}${after.signedIn ? ', still signed in' : ', signed out'} ${back ? '✅' : '❌ expected the admin page, signed in'}`);
   for (const f of fails) console.log('   ❌ ' + f.replace(/\n/g, ' — '));
