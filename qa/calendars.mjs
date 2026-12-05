@@ -12,6 +12,7 @@
 // refuse a stay.
 // usage: node qa/calendars.mjs <base> [--live]   (--live: the real site, only when asked)
 import { chromium, devices } from 'playwright';
+try { process.loadEnvFile('.env'); } catch { /* none: local-admin */ }
 
 const [base] = process.argv.slice(2);
 const live = process.argv.includes('--live');

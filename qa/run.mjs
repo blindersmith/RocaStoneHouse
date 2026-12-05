@@ -19,6 +19,13 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+// the admin login, from .env when there is one (kept out of git)
+try {
+  process.loadEnvFile('.env');
+} catch {
+  /* none: the suites fall back to local-admin */
+}
+
 const port = await new Promise((res) => {
   const s = createServer().listen(0, () => {
     const p = s.address().port;

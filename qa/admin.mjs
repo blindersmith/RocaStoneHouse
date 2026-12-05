@@ -7,6 +7,7 @@
 // Phone and desktop. Never point this at the live site: it creates bookings.
 // usage: node qa/admin.mjs <base> [outDir]
 import { chromium, devices } from 'playwright';
+try { process.loadEnvFile('.env'); } catch { /* none: local-admin */ }
 
 const [base, out = 'qa/out'] = process.argv.slice(2);
 if (!/localhost|127\.0\.0\.1/.test(base)) throw new Error('qa/admin.mjs creates bookings: local servers only');

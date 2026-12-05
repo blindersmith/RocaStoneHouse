@@ -1,7 +1,8 @@
 // Serves /api/stonehouse from `vite` and `vite preview`, so the local site
 // books, lists and marks bookings like the live one, against a file instead
 // of Netlify Blobs. The admin login is STONEHOUSE_ADMIN_USER and
-// STONEHOUSE_ADMIN_PASSWORD, or local-admin / local-admin locally.
+// STONEHOUSE_ADMIN_PASSWORD, from the environment or from .env (kept out of
+// git), or local-admin / local-admin when neither sets them.
 import path from 'node:path';
 import type { Connect, Plugin, PreviewServer, ViteDevServer } from 'vite';
 import { adminLogin, handle } from './bookings';
@@ -21,8 +22,19 @@ const readBody = (req: Connect.IncomingMessage) =>
     req.on('error', () => resolve(undefined));
   });
 
+/** Reads .env into process.env, if there is one. Values already in the
+ *  environment win. */
+export function loadDotEnv() {
+  try {
+    process.loadEnvFile('.env');
+  } catch {
+    /* no .env: the environment or the local default */
+  }
+}
+
 export function stonehouseApi(): Plugin {
   const attach = (server: ViteDevServer | PreviewServer) => {
+    loadDotEnv();
     // STONEHOUSE_DATA lets a QA run use its own throwaway file
     const store = createFileStore(process.env.STONEHOUSE_DATA ?? path.resolve('.local/bookings.json'));
     const key = adminLogin(process.env, 'local-admin');

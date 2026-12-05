@@ -4,6 +4,7 @@
 // owner back there, still signed in.
 // usage: node qa/bug.mjs <base> [outDir]
 import { chromium, webkit, devices } from 'playwright';
+try { process.loadEnvFile('.env'); } catch { /* none: local-admin */ }
 const [base, out = 'qa/out'] = process.argv.slice(2);
 const USER = process.env.STONEHOUSE_ADMIN_USER ?? 'local-admin';
 const PASS = process.env.STONEHOUSE_ADMIN_PASSWORD ?? 'local-admin';

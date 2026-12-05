@@ -5,3 +5,7 @@ dist
 qa/out
 qa/*.log
 .local
+# the admin login: never in this public repo
+.env
+.env.*
+!.env.example

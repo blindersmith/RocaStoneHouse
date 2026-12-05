@@ -5,6 +5,7 @@
 // usage: node qa/mobile.mjs <local base> [outDir] [widths e.g. 320,393]
 import { chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
+try { process.loadEnvFile('.env'); } catch { /* none: local-admin */ }
 
 const [base, out = 'qa/out/mobile', widthsArg = '320,375,393,430'] = process.argv.slice(2);
 if (!/localhost|127\.0\.0\.1/.test(base)) throw new Error('qa/mobile.mjs makes a booking: local servers only');
@@ -93,8 +94,8 @@ for (const w of widths) {
   await screens(p, 'sent', w, 6);
 
   await p.goto(`${base}/admin`);
-  await p.getByLabel('Username').fill('local-admin');
-  await p.getByLabel('Password').fill('local-admin');
+  await p.getByLabel('Username').fill(process.env.STONEHOUSE_ADMIN_USER ?? 'local-admin');
+  await p.getByLabel('Password').fill(process.env.STONEHOUSE_ADMIN_PASSWORD ?? 'local-admin');
   await p.getByRole('button', { name: 'Sign in' }).click();
   await p.locator('.a-card').first().waitFor();
   await p.locator('.a-card').first().getByRole('button', { name: 'Details' }).click();
