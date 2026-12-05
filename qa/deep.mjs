@@ -140,6 +140,52 @@ for (const mobile of [true, false]) {
       const issues = await p.evaluate(SEE_THROUGH);
       if (issues.length) throw new Error(issues.slice(0, 3).join('; '));
     });
+    if (!mobile)
+      await step(`${dev} site: wedding package sits under the reserve card and follows the page`, async () => {
+        const measure = (y) =>
+          p.evaluate(
+            (y) =>
+              new Promise((done) => {
+                window.scrollTo(0, y);
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => {
+                    const card = document.querySelector('.l-aside .l-card').getBoundingClientRect();
+                    const wed = document.querySelector('.l-aside .l-wedding-side');
+                    const w = wed.getBoundingClientRect();
+                    const stack = document.querySelector('.l-aside-in').getBoundingClientRect();
+                    done({ y: window.scrollY, gap: w.top - card.bottom, top: w.top, bottom: w.bottom, height: w.height, stackBottom: stack.bottom, vh: window.innerHeight });
+                  }),
+                );
+              }),
+            y,
+          );
+        for (const y of [0, 1500, 3000]) {
+          const m = await measure(y);
+          if (m.gap < 0 || m.gap > 40) throw new Error(`at ${m.y}px it is ${Math.round(m.gap)}px from the reserve card`);
+          // at the very top the photos come first, so the card and package
+          // start below them; once scrolled they're pinned on screen
+          if (y > 0 && (m.top < 0 || m.bottom > m.vh)) throw new Error(`at ${m.y}px it is off screen (${Math.round(m.top)}–${Math.round(m.bottom)} of ${m.vh})`);
+          if (m.height > 190) throw new Error(`it isn't compact (${Math.round(m.height)}px tall)`);
+        }
+        // it opens the full package over the page, which scrolls on its own
+        await p.locator('.l-wedding-side').click();
+        const sheet = p.locator('.l-wedding-sheet .sheet-panel');
+        await sheet.waitFor();
+        const r = await sheet.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const body = el.querySelector('.sheet-body');
+          const before = body.scrollTop;
+          body.scrollTop = 99999;
+          const moved = body.scrollTop > before;
+          const last = body.querySelector('.c-wedding-ask').getBoundingClientRect();
+          return { top: box.top, bottom: box.bottom, vh: innerHeight, moved, lastVisible: last.bottom <= box.bottom + 1 && last.top >= box.top, text: el.textContent };
+        });
+        if (!/rehearsal dinner/i.test(r.text)) throw new Error('the package opened without its details');
+        if (r.top < 0 || r.bottom > r.vh) throw new Error(`the package runs off the screen (${Math.round(r.top)}–${Math.round(r.bottom)} of ${r.vh})`);
+        if (!r.lastVisible) throw new Error(`the end of the package can't be scrolled to (scrolled: ${r.moved})`);
+        await p.keyboard.press('Escape');
+        await sheet.waitFor({ state: 'detached' });
+      });
     await step(`${dev} site: every in-page link has a target`, async () => {
       const missing = await p.evaluate(() =>
         [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))),

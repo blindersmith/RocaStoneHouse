@@ -755,6 +755,11 @@
   .l-card .price {
     margin-top: 16px;
   }
+  /* the wedding package under the reserve card: a few lines that open the
+     full package over the page, so the pinned card never outgrows the screen */
+  .l-wedding-side {
+    margin: 16px 0 0;
+  }
   .l-aside-note {
     display: flex;
     gap: 8px;

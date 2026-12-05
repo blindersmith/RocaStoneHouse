@@ -94,7 +94,7 @@ for (const w of widths) {
   await screens(p, 'sent', w, 6);
 
   await p.goto(`${base}/admin`);
-  await p.getByLabel('Username').fill(process.env.STONEHOUSE_ADMIN_USER ?? 'local-admin');
+  await p.getByLabel('Email', { exact: true }).fill(process.env.STONEHOUSE_ADMIN_USER ?? 'local-admin');
   await p.getByLabel('Password').fill(process.env.STONEHOUSE_ADMIN_PASSWORD ?? 'local-admin');
   await p.getByRole('button', { name: 'Sign in' }).click();
   await p.locator('.a-card').first().waitFor();

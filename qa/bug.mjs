@@ -24,7 +24,7 @@ for (const [dev, opts] of [['phone', { ...devices['iPhone 13'] }], ['desktop', {
   }
   const start = '/admin';
   await p.goto(base + start);
-  await p.getByLabel('Username').fill(USER);
+  await p.getByLabel('Email', { exact: true }).fill(USER);
   await p.getByLabel('Password').fill(PASS);
   await p.getByRole('button', { name: 'Sign in' }).click();
   await p.locator('.a-tiles').waitFor();

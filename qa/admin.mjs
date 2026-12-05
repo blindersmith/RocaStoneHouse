@@ -76,7 +76,7 @@ for (const [dev, opts] of [
   await p.getByRole('menuitem', { name: 'Admin' }).click();
   await p.waitForURL(/\/admin$/);
   ok(true, `${dev}: menu → Admin opens the admin page`);
-  await p.getByLabel('Username').fill(USER);
+  await p.getByLabel('Email', { exact: true }).fill(USER);
   await p.getByLabel('Password').fill('wrong');
   await p.getByRole('button', { name: 'Sign in' }).click();
   ok(await p.locator('.form-error').waitFor({ timeout: 5000 }).then(() => true, () => false), `${dev}: a wrong password is refused`);

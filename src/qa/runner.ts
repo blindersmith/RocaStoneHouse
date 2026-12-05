@@ -217,8 +217,31 @@ function plan(go: (p: string) => Promise<void>): Step[] {
       await until(() => !document.querySelector('.lightbox'), 'the viewer to close');
     });
     add(g, 'Book an event, to confirmation', () => bookEvent(go));
-    add(g, 'Says the venue is booked here and the upstairs on Airbnb', async () => {
-      if (!document.querySelector('.variant .c-either')) throw new Error('the note isn’t on the page');
+    add(g, 'Booking options shows the three ways to book', async () => {
+      const sec = document.querySelector('.variant #options');
+      if (!sec || !/Booking options/.test(sec.querySelector('h2')?.textContent ?? '')) throw new Error('no Booking options section');
+      const about = [...document.querySelectorAll('.variant h2')].find((h) => /About this place/.test(h.textContent ?? ''));
+      if (!about || !(sec.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING)) throw new Error('Booking options isn’t above About this place');
+      const rows = [...document.querySelectorAll<HTMLElement>('.variant .c-options > li')];
+      const text = rows.map((r) => r.textContent ?? '');
+      if (rows.length !== 3) throw new Error(`${rows.length} booking rows, not 3`);
+      if (!/Wedding Weekend Package/.test(text[0]) || !/Event venue only/.test(text[1]) || !/Airbnb/.test(text[2])) throw new Error('the rows are out of order: ' + text.map((t) => t.slice(0, 24)).join(' / '));
+      const venue = rows[1].querySelector<HTMLAnchorElement>('a');
+      if (venue?.getAttribute('href') !== '#dates') throw new Error('Event venue only doesn’t go to the calendar');
+      const air = rows[2].querySelector<HTMLAnchorElement>('a');
+      if (!air || !/^https:\/\/www\.airbnb\.com\/rooms\//.test(air.href) || air.target !== '_blank') throw new Error('the Airbnb row doesn’t open the listing in a new tab');
+      // the wedding row starts collapsed, as small as the others, and opens in place
+      const wed = rows[0].querySelector<HTMLDetailsElement>('details.c-wedding');
+      if (!wed) throw new Error('the wedding row isn’t the package');
+      if (wed.open) throw new Error('the wedding package starts open');
+      const tallest = Math.max(rows[1].getBoundingClientRect().height, rows[2].getBoundingClientRect().height);
+      if (rows[0].getBoundingClientRect().height > tallest * 1.6) throw new Error('the collapsed wedding row is much bigger than the other two');
+      await click(wed.querySelector('summary'), 'the wedding package');
+      await until(() => wed.open && /rehearsal dinner/i.test(wed.querySelector('.c-wedding-body')?.textContent ?? '') && wed.querySelector('.c-wedding-body')!.getBoundingClientRect().height > 0, 'the package to open');
+      await click(wed.querySelector('summary'), 'the wedding package again');
+      await until(() => !wed.open, 'the package to close');
+    });
+    add(g, 'Says the upstairs is booked on Airbnb', async () => {
       const card = document.querySelector<HTMLAnchorElement>('.variant a.c-airbnb');
       if (!card || !/^https:\/\/www\.airbnb\.com\/rooms\//.test(card.href)) throw new Error('no Airbnb card for the upstairs');
       if (card.target !== '_blank') throw new Error('the Airbnb card doesn’t open in a new tab');

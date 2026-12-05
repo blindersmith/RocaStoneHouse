@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { property, galleryOrder, sections } from '../../data/property';
-import { About, Amenities, Facts, History, HostContact, IdealFor, Location, PriceFrom, StayText, ThingsToKnow, TimeBlocks, VenueText } from '../../components/Content';
+import { About, Amenities, BookingOptions, Facts, History, HostContact, IdealFor, Location, PriceFrom, StayText, ThingsToKnow, TimeBlocks, VenueText, WeddingCard, WeddingDetails } from '../../components/Content';
 import { fromPrices, money, hourly } from '../../data/pricing';
 import { Photo } from '../../components/Photo';
 import { Lightbox } from '../../components/Lightbox';
@@ -117,6 +117,7 @@ function ListingPage() {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [more, setMore] = useState(false);
   const [datesOpen, setDatesOpen] = useState(false);
+  const [weddingOpen, setWeddingOpen] = useState(false);
   const reserve = useReserve();
   const q = quote(sel);
   const ready = !problem(sel);
@@ -173,6 +174,11 @@ function ListingPage() {
                   {property.place} · built {property.built}
                 </small>
               </div>
+            </section>
+
+            <section className="l-sec" id="options">
+              <h2>{sections.options}</h2>
+              <BookingOptions />
             </section>
 
             <section className="l-sec">
@@ -278,6 +284,9 @@ function ListingPage() {
               {ready && <p className="l-nocharge">You won’t be charged yet</p>}
               <PriceBreakdown q={q} />
             </div>
+            {/* the wedding package, collapsed, follows the page with the card;
+                its full details open over the page */}
+            <WeddingCard className="l-wedding-side" onOpen={() => setWeddingOpen(true)} />
             <p className="l-aside-note">
               <Icon name="bed" size={18} /> Staying the night?{' '}
               <a href={property.stay.airbnb.url} target="_blank" rel="noopener">
@@ -307,6 +316,10 @@ function ListingPage() {
       </div>
 
       <DatesSheet open={datesOpen} onClose={() => setDatesOpen(false)} sel={sel} setSel={setSel} onDone={(s) => (problem(s) ? setDatesOpen(false) : (setDatesOpen(false), reserve(s)))} />
+
+      <Sheet open={weddingOpen} onClose={() => setWeddingOpen(false)} title="Wedding Weekend Package" className="l-wedding-sheet">
+        <WeddingDetails />
+      </Sheet>
 
       <Lightbox items={galleryOrder} index={lightbox} onClose={() => setLightbox(null)} />
     </>

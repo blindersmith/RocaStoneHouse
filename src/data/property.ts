@@ -111,6 +111,7 @@ export const galleryOrder: PhotoKey[] = ['front', 'exterior', 'venue', 'patio-ni
 
 export const sections = {
   gallery: 'Photos',
+  options: 'Booking options',
   about: 'About this place',
   history: 'The history',
   stay: 'Staying the night?',

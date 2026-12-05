@@ -33,25 +33,41 @@ export function About() {
   return (
     <>
       <p className="c-about">{property.intro}</p>
-      <BookEither />
     </>
   );
 }
 
-/** Says plainly what's booked here (the downstairs venue) and where the
- *  upstairs rental is booked (Airbnb). */
-export function BookEither({ className = '' }: { className?: string }) {
+/** The three ways to book the Stone House, the Booking options section
+ *  above About this place, all the same size: the wedding weekend (both floors, with the owner;
+ *  collapsed, it opens in place), the event venue alone (right here), and
+ *  the upstairs alone (on Airbnb). */
+export function BookingOptions({ className = '' }: { className?: string }) {
   return (
-    <p className={'c-either ' + className}>
-      <Icon name="calendar" size={18} />
-      <span>
-        <strong>Book the downstairs event venue right here, by the hour or for the full day.</strong> The upstairs rental is booked through{' '}
-        <a href={property.stay.airbnb.url} target="_blank" rel="noopener">
-          Airbnb
+    <ul className={'c-options ' + className} aria-label="Ways to book">
+      <li>
+        <WeddingWeekend id="wedding" />
+      </li>
+      <li>
+        <a className="c-option" href="#dates">
+          <Icon name="calendar" />
+          <span className="c-option-text">
+            <strong>Event venue only</strong>
+            <span>Downstairs, by the hour from {money(fromPrices.venue)} or the full day, booked right here</span>
+          </span>
+          <span className="c-option-go">Check dates</span>
         </a>
-        , and the {weddingPackage.days}-day wedding weekend, with both floors, is booked with the owner.
-      </span>
-    </p>
+      </li>
+      <li>
+        <a className="c-option" href={property.stay.airbnb.url} target="_blank" rel="noopener">
+          <Icon name="bed" />
+          <span className="c-option-text">
+            <strong>Airbnb</strong>
+            <span>The upstairs only, for overnight stays</span>
+          </span>
+          <span className="c-option-go">Click here to book Airbnb</span>
+        </a>
+      </li>
+    </ul>
   );
 }
 
@@ -119,21 +135,16 @@ export function VenueText() {
       {property.venue.body.map((p) => (
         <p key={p}>{p}</p>
       ))}
-      <WeddingWeekend />
     </>
   );
 }
 
-/** The wedding weekend package: the whole house for three days, booked with
- *  the owner rather than through the venue calendar. */
-export function WeddingWeekend({ className = '' }: { className?: string }) {
+/** The wedding weekend package in full: the owner's words, the three days,
+ *  and how to book it (with the owner, not through the venue calendar). */
+export function WeddingDetails({ className = '' }: { className?: string }) {
   const { phone, phoneHref, email } = property.host;
   return (
-    <section className={'c-wedding ' + className} aria-labelledby="c-wedding-h">
-      <p className="c-wedding-kicker">Wedding Weekend Package</p>
-      <h3 id="c-wedding-h">
-        The whole Stone House, three days, <span className="c-wedding-price">{money(weddingPackage.price)}</span>
-      </h3>
+    <div className={'c-wedding-body ' + className}>
       <p>{wedding.intro}</p>
       <ol className="c-wedding-days">
         {wedding.days.map((d) => (
@@ -147,10 +158,55 @@ export function WeddingWeekend({ className = '' }: { className?: string }) {
         <p key={p}>{p}</p>
       ))}
       <p className="c-wedding-ask">
-        To book the wedding weekend, call{' '}
-        <a href={phoneHref}>{phone}</a> or email <a href={`mailto:${email}?subject=${encodeURIComponent('Wedding weekend package')}`}>{email}</a>.
+        To book the wedding weekend, call <a href={phoneHref}>{phone}</a> or email{' '}
+        <a href={`mailto:${email}?subject=${encodeURIComponent('Wedding weekend package')}`}>{email}</a>.
       </p>
-    </section>
+    </div>
+  );
+}
+
+/** The wedding weekend as one of the Booking options rows: collapsed to the
+ *  same size as the other two, it opens the full package in place. */
+export function WeddingWeekend({ className = '', id }: { className?: string; id?: string }) {
+  return (
+    <details className={'c-wedding c-wedding--row ' + className} id={id}>
+      <summary className="c-option">
+        <Icon name="heart" />
+        <span className="c-option-text">
+          <strong>Stone House Wedding Weekend Package</strong>
+          <span>
+            The whole house: {weddingPackage.days} days downstairs, {weddingPackage.nights} nights upstairs, both patios ·{' '}
+            <strong className="c-wedding-price">{money(weddingPackage.price)}</strong>
+          </span>
+        </span>
+        <span className="c-option-go c-wedding-more">
+          <span className="c-wedding-more-closed">See the package</span>
+          <span className="c-wedding-more-open">Show less</span>
+          <Icon name="chevD" size={16} />
+        </span>
+      </summary>
+      <WeddingDetails />
+    </details>
+  );
+}
+
+/** The wedding weekend's quick facts, small enough to ride under the reserve
+ *  card on desktop. It opens the full package over the page (`onOpen`)
+ *  rather than growing, so the pinned card never outgrows the screen. */
+export function WeddingCard({ className = '', onOpen }: { className?: string; onOpen: () => void }) {
+  return (
+    <button type="button" className={'c-wedding c-wedding--card ' + className} onClick={onOpen} aria-haspopup="dialog">
+      <span className="c-wedding-kicker">Wedding Weekend Package</span>
+      <span className="c-wedding-line">
+        The whole Stone House, {weddingPackage.days} days · <strong className="c-wedding-price">{money(weddingPackage.price)}</strong>
+      </span>
+      <span className="c-wedding-quick">
+        {weddingPackage.days} days downstairs · {weddingPackage.nights} nights upstairs · both patios
+      </span>
+      <span className="c-wedding-more">
+        See what’s included <Icon name="chevR" size={16} />
+      </span>
+    </button>
   );
 }
 

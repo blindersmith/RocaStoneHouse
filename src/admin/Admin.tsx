@@ -73,7 +73,7 @@ export default function Admin() {
         const r = await api('/requests', key);
         if (r.status === 401) {
           setLogin('');
-          setError('That username and password didn’t work.');
+          setError('That email and password didn’t work.');
           return;
         }
         if (!r.ok) throw new Error();
@@ -145,10 +145,11 @@ function SignIn({ error, onSignedIn }: { error: string | null; onSignedIn: (key:
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const key = `${user.trim()}:${pass}`;
+    // the username is the owner's email: phones capitalise its first letter
+    const key = `${user.trim().toLowerCase()}:${pass}`;
     try {
       const r = await api('/requests', key);
-      if (r.status === 401) setMsg('That username and password didn’t work.');
+      if (r.status === 401) setMsg('That email and password didn’t work.');
       else if (!r.ok) setMsg('Couldn’t reach the bookings. Try again in a moment.');
       else {
         try {
@@ -166,7 +167,7 @@ function SignIn({ error, onSignedIn }: { error: string | null; onSignedIn: (key:
 
   return (
     <div className="variant v-listing v-admin a-signin-page">
-      <form className="a-signin" onSubmit={submit}>
+      <form className="a-signin" onSubmit={submit} noValidate>
         <Link to="/" className="l-logo">
           <Icon name="home" size={26} />
           <span>stonehouse</span>
@@ -174,8 +175,8 @@ function SignIn({ error, onSignedIn }: { error: string | null; onSignedIn: (key:
         <h1>Bookings</h1>
         <p className="l-muted">Sign in to review requests and manage the calendar.</p>
         <label className="field">
-          <span>Username</span>
-          <input value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" autoCapitalize="off" required />
+          <span>Email</span>
+          <input type="email" inputMode="email" value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" autoCapitalize="off" autoCorrect="off" spellCheck={false} required />
         </label>
         <label className="field">
           <span>Password</span>
