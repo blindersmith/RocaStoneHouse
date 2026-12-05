@@ -1,0 +1,30 @@
+{
+  "name": "stone-house-roca",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json && vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "photos": "node scripts/photos.mjs",
+    "portfolio": "npm run build && node scripts/to-portfolio.mjs",
+    "qa": "node qa/run.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6"
+  },
+  "devDependencies": {
+    "@netlify/blobs": "^11.1.0",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "playwright": "^1.60.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
+  }
+}

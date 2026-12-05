@@ -1,0 +1,1874 @@
+/* Shared base and the components every layout uses. Each layout sets the
+   tokens below on its root (.v-listing, .v-forge, ...) and adds its own
+   stylesheet for layout. Mobile first: the unprefixed rules are the phone,
+   min-width queries add the desktop. */
+
+:root {
+  --bg: #ffffff;
+  --fg: #222222;
+  --muted: #6a6a6a;
+  --line: #e3e3e3;
+  --surface: #ffffff;
+  --surface-2: #f6f6f6;
+  --accent: #222222;
+  --accent-fg: #ffffff;
+  --accent-soft: #f0f0f0;
+  --booked: #b9b9b9;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: var(--font-body);
+  --gutter: 16px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  /* room kept above pinned things; there is no bar up there, so none */
+  --lb: 0px;
+}
+
+/* Never put overflow on html or body: in an installed iOS web app it has
+   blanked the screen. Wide content is prevented by design instead, and the
+   layout roots use overflow-x: clip (which doesn't break position: sticky). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-head);
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+  overflow-wrap: break-word;
+}
+p {
+  margin: 0 0 1em;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+/* iOS zooms into any focused control under 16px, and a zoomed page can be
+   dragged sideways. Every control is 16px or more. */
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.variant {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  overflow-x: clip;
+}
+
+.loading {
+  min-height: 100vh;
+  background: #f4f1ea;
+}
+.notfound {
+  padding: 80px var(--gutter);
+  text-align: center;
+  font-family: var(--font-body);
+}
+
+/* ---- photo ------------------------------------------------------------ */
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  display: block;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo--btn {
+  border: 0;
+  padding: 0;
+  width: 100%;
+}
+.photo--btn img {
+  transition: transform 0.4s ease, filter 0.2s;
+}
+@media (hover: hover) {
+  .photo--btn:hover img {
+    transform: scale(1.03);
+    filter: brightness(0.94);
+  }
+}
+
+/* ---- calendar --------------------------------------------------------- */
+.cal {
+  position: relative;
+  --cal-cell: 44px;
+}
+.cal-nav {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.cal-arrow {
+  pointer-events: auto;
+  /* a thumb-sized target, level with the month name */
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+}
+.cal-arrow:not(:disabled):hover {
+  background: var(--accent-soft);
+}
+.cal-arrow:disabled {
+  opacity: 0.25;
+}
+.cal-months {
+  display: grid;
+  gap: 24px 40px;
+}
+.cal--stack .cal-months {
+  gap: 28px;
+}
+.cal--two .cal-month:nth-child(2) {
+  display: none;
+}
+@media (min-width: 760px) {
+  .cal--two .cal-months {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cal--two .cal-month:nth-child(2) {
+    display: block;
+  }
+}
+.cal-title {
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 10px;
+  line-height: 24px;
+}
+.cal--stack .cal-title {
+  text-align: left;
+}
+.cal-dow,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.cal-dow span {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+.cal-day {
+  position: relative;
+  border: 0;
+  background: transparent;
+  min-height: var(--cal-cell);
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 500;
+  z-index: 0;
+}
+/* the round highlight sits behind the number */
+.cal-day::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  margin: auto;
+  max-width: calc(var(--cal-cell) - 4px);
+  border-radius: 999px;
+  z-index: -1;
+}
+.cal-day:not(:disabled):hover::before {
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+}
+.cal-day:disabled {
+  color: var(--booked);
+}
+.cal-day.is-booked .cal-n {
+  text-decoration: line-through;
+}
+.cal-day.is-today .cal-n {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cal-day.is-inrange {
+  background: var(--accent-soft);
+}
+.cal-day.is-start.has-end {
+  background: linear-gradient(90deg, transparent 50%, var(--accent-soft) 50%);
+}
+.cal-day.is-end {
+  background: linear-gradient(90deg, var(--accent-soft) 50%, transparent 50%);
+}
+.cal-day.is-start::before,
+.cal-day.is-end::before {
+  background: var(--accent);
+}
+.cal-day.is-start,
+.cal-day.is-end {
+  color: var(--accent-fg);
+}
+.cal-p {
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--muted);
+  font-weight: 400;
+}
+.is-start .cal-p,
+.is-end .cal-p {
+  color: inherit;
+  opacity: 0.85;
+}
+.cal-dot {
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d39b2a;
+}
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  align-items: center;
+}
+.cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.lg-open {
+  border: 1.5px solid var(--fg);
+}
+.lg-partial {
+  background: #d39b2a;
+}
+.lg-booked {
+  background: var(--booked);
+}
+.cal-min {
+  margin-left: auto;
+}
+
+/* ---- counter ---------------------------------------------------------- */
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+.counter-label {
+  display: flex;
+  flex-direction: column;
+}
+.counter-label small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.counter-ctl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.counter-ctl button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 20px;
+  line-height: 1;
+}
+.counter-ctl button:disabled {
+  opacity: 0.3;
+}
+.counter-ctl output {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* ---- price ------------------------------------------------------------ */
+.price-line,
+.price-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+.price-line span:first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.price-line.is-credit span:last-child {
+  color: #2f7d4f;
+}
+.price-total {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 14px;
+  font-weight: 700;
+}
+.price-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ---- fields ----------------------------------------------------------- */
+.fields {
+  display: grid;
+  gap: 12px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+}
+.field > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.field em {
+  font-weight: 400;
+  color: var(--muted);
+  font-style: normal;
+}
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  min-height: 48px;
+}
+.field textarea {
+  resize: vertical;
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--fg);
+  box-shadow: 0 0 0 1px var(--fg);
+}
+
+/* ---- how payment works ------------------------------------------------ */
+.pay {
+  display: grid;
+  gap: 12px;
+}
+.pay-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+/* ---- buttons ---------------------------------------------------------- */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform 0.1s, filter 0.15s, background 0.15s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.btn-primary:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+.btn-primary:not(:disabled):active {
+  transform: scale(0.98);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+}
+.btn-secondary {
+  background: transparent;
+  border-color: var(--fg);
+  color: var(--fg);
+}
+.form-error {
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+
+/* ---- confirmation ----------------------------------------------------- */
+.confirmed {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px var(--gutter) 64px;
+  text-align: center;
+}
+.confirmed-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+}
+.confirmed h1 {
+  font-size: 30px;
+}
+.confirmed-ref {
+  color: var(--muted);
+}
+.confirmed-ref strong {
+  color: var(--fg);
+  letter-spacing: 0.06em;
+}
+.confirmed-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 20px 0;
+  background: var(--surface);
+}
+.confirmed-card p:last-child {
+  margin: 0;
+}
+.confirmed-total {
+  color: var(--muted);
+}
+.confirmed-total strong {
+  color: var(--fg);
+}
+.confirmed-next {
+  text-align: left;
+  padding-left: 22px;
+  margin: 24px 0;
+  display: grid;
+  gap: 10px;
+}
+.confirmed-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin-bottom: 28px;
+}
+.confirmed-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+/* ---- segmented toggle (stay / venue) ---------------------------------- */
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 10px 12px;
+  min-height: 42px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--muted);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* ---- venue time slots ------------------------------------------------- */
+.slots {
+  display: grid;
+  gap: 8px;
+}
+.slot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  min-height: 56px;
+}
+.slot small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.slot[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+.slot:disabled {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+/* ---- sheet ------------------------------------------------------------ */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  animation: fade 0.2s ease;
+}
+.sheet-panel {
+  position: relative;
+  width: 100%;
+  max-height: 92vh;
+  max-height: 92dvh;
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 18px 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  animation: rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  outline: none;
+}
+.sheet--full .sheet-panel {
+  height: 92vh;
+  height: 92dvh;
+}
+.sheet-head {
+  position: relative;
+  padding: 14px 56px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  flex: none;
+}
+.sheet-head h2 {
+  font-size: 16px;
+  margin: 0;
+  line-height: 24px;
+  font-family: var(--font-body);
+}
+.sheet-x {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  font-size: 16px;
+}
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px var(--gutter);
+}
+.sheet-foot {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding: 12px var(--gutter) calc(12px + var(--safe-b));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 760px) {
+  .sheet {
+    align-items: center;
+    padding: 24px;
+  }
+  .sheet-panel {
+    max-width: 720px;
+    border-radius: 18px;
+    max-height: 86vh;
+  }
+  .sheet--full .sheet-panel {
+    height: auto;
+  }
+  .sheet--auto .sheet-panel {
+    max-width: 520px;
+  }
+}
+
+/* ---- shared content blocks (layouts restyle these) -------------------- */
+.c-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.c-facts > div {
+  background: var(--surface);
+  padding: 12px 14px;
+}
+.c-facts dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.c-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.c-from {
+  color: var(--muted);
+}
+.c-from strong {
+  color: var(--fg);
+}
+.c-features,
+.c-amenities,
+.c-ideal,
+.c-know ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.c-features,
+.c-amenities {
+  display: grid;
+  gap: 12px;
+}
+.c-features li,
+.c-amenities li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.c-features .icon,
+.c-amenities .icon {
+  flex: none;
+  color: var(--accent);
+}
+.c-features .icon {
+  margin-top: 3px;
+}
+.c-sleep {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 1fr);
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.c-sleep::-webkit-scrollbar {
+  display: none;
+}
+.c-sleep-card {
+  display: flex;
+  flex-direction: column;
+}
+.c-sleep-card .photo {
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+.c-sleep-card span {
+  color: var(--muted);
+  font-size: 15px;
+}
+.c-ideal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.c-ideal li {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.c-know {
+  display: grid;
+  gap: 20px;
+}
+.c-know h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.c-know li {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.c-map {
+  width: 100%;
+  height: 260px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  margin-bottom: 14px;
+  display: block;
+}
+.c-address {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+.c-address .icon {
+  flex: none;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.c-location > p:not(.c-address) {
+  color: var(--muted);
+}
+.c-directions {
+  font-weight: 600;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.c-host {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.c-host > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.c-host a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.c-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+@media (min-width: 700px) {
+  .c-amenities,
+  .c-features {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+  .c-know {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 32px;
+  }
+}
+/* six groups: two rows of three */
+@media (min-width: 1000px) {
+  .c-know {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- icon buttons: the icon sits dead center of its hover/focus circle -- */
+.cal-arrow,
+.lb-arrow,
+.sheet-x,
+.counter-ctl button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 0;
+}
+/* a calendar day's focus ring matches its round selection, not a square box */
+.cal-day:focus-visible {
+  outline: none;
+}
+.cal-day:focus-visible::before {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* anchored sections land below the pinned bars, not under them */
+/* :where keeps this at zero specificity, so a layout's own value wins */
+:where(section[id], aside[id], div[id]) {
+  scroll-margin-top: calc(var(--lb) + 76px);
+}
+
+@media (min-width: 520px) {
+  .c-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .c-facts--row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+/* the groups in Things to know: the heading sits on its list, gaps stay even */
+.c-know > div > h3 {
+  margin: 0 0 6px;
+}
+
+/* peak dates: a small accent bar under the number, and the legend swatch */
+.cal-day.is-peak .cal-n {
+  position: relative;
+}
+.cal-day.is-peak .cal-n::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #d39b2a;
+}
+.cal-day.is-peak .cal-p {
+  color: #b9801a;
+  font-weight: 600;
+}
+.cal-day.is-start .cal-n::after,
+.cal-day.is-end .cal-n::after {
+  background: currentColor;
+}
+.lg-peak {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d39b2a;
+}
+
+/* ---- rate tables (stay and event), themed by each layout's tokens -------- */
+.c-rates {
+  margin: 22px 0 6px;
+}
+.c-rates table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.c-rates caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 0 8px;
+  color: var(--fg);
+}
+.c-rates th,
+.c-rates td {
+  padding: 10px 6px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.c-rates tbody tr:last-child th,
+.c-rates tbody tr:last-child td {
+  border-bottom: 0;
+}
+.c-rates thead th {
+  background: var(--surface-2);
+  font-weight: 600;
+  font-size: 13px;
+  vertical-align: bottom;
+}
+.c-rates thead th small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.c-rates tbody th {
+  text-align: left;
+  font-weight: 600;
+  padding-left: 12px;
+  font-size: 13px;
+}
+.c-rates thead th:first-child,
+.c-rates tbody th {
+  width: 30%;
+}
+.c-rates td {
+  font-weight: 600;
+}
+/* peak dates row stands out a little */
+.c-rates tbody tr:last-child {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.c-rates-note {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: var(--muted) !important;
+  margin: 8px 0 0 !important;
+}
+.c-venue-amen {
+  margin: 18px 0 6px;
+}
+@media (min-width: 520px) {
+  .c-rates th,
+  .c-rates td {
+    padding: 11px 10px;
+    font-size: 15px;
+  }
+  .c-rates thead th small {
+    font-size: 12px;
+  }
+}
+
+/* ---- slot picker extras: peak note and the patio add-on ----------------- */
+.slot-pick {
+  display: grid;
+  gap: 10px;
+}
+.slot-peak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 600;
+  color: #9a6a12;
+}
+.slot-peak i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #d39b2a;
+  flex: none;
+}
+.patio {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.patio input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.patio:has(input:checked) {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.patio strong {
+  display: block;
+  font-size: 15px;
+}
+.patio small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.patio em {
+  font-style: normal;
+  font-weight: 700;
+}
+.patio-off {
+  font-size: 13px !important;
+  color: var(--muted) !important;
+  margin: 0 !important;
+}
+.price-peak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px !important;
+  font-weight: 600;
+  color: #9a6a12;
+  margin: 0 0 6px !important;
+}
+.price-peak i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #d39b2a;
+  flex: none;
+}
+.price-due {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.price-due span:last-child {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.pay-list {
+  margin: 0;
+  padding: 12px 14px 12px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pay-list li::marker {
+  color: var(--accent);
+}
+.c-host-note {
+  margin: 4px 0 6px !important;
+  font-size: 15px;
+  color: var(--muted);
+}
+.c-host .c-avatar .icon,
+.l-avatar .icon {
+  display: block;
+}
+
+/* where you'll sleep: three cards. Phones stack them so none is cut off;
+   from tablets up they sit three across. */
+.c-sleep {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr;
+  overflow: visible;
+}
+.c-sleep-card {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  align-content: center;
+}
+.c-sleep-card .photo {
+  grid-row: span 2;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+}
+.c-sleep-card strong {
+  align-self: end;
+}
+.c-sleep-card span {
+  align-self: start;
+}
+@media (min-width: 600px) {
+  .c-sleep {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .c-sleep-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .c-sleep-card .photo {
+    margin-bottom: 10px;
+  }
+  .c-sleep-card strong,
+  .c-sleep-card span {
+    align-self: auto;
+  }
+}
+
+/* ---- days showing a price: a rounded box that fits both lines ---------- */
+.cal-day.has-price {
+  min-height: 50px;
+  gap: 1px;
+}
+.cal-day.has-price::before {
+  inset: 2px 1px;
+  max-width: none;
+  border-radius: 12px;
+}
+.cal-day.has-price .cal-n {
+  line-height: 1.1;
+}
+.cal-day.has-price .cal-p {
+  font-size: 11px;
+  letter-spacing: -0.01em;
+}
+/* with prices shown, the amber price marks a peak day; no extra dot */
+.cal-day.has-price.is-peak .cal-n::after {
+  display: none;
+}
+.cal-day.is-peak .cal-p {
+  color: #b9801a;
+  font-weight: 700;
+}
+/* the partial-day dot sits clear of the price */
+.cal-day.has-price .cal-dot {
+  bottom: auto;
+  top: 5px;
+  right: 6px;
+  left: auto;
+}
+@media (max-width: 380px) {
+  .cal-day.has-price .cal-p {
+    font-size: 10px;
+  }
+}
+
+/* "some times open" uses the layout's accent, so it never reads as peak */
+.cal-dot,
+.lg-partial {
+  background: var(--accent);
+}
+.lg-peak-price {
+  color: #b9801a;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* ---- three-way toggle and the stay + event picker ----------------------- */
+.seg--3 {
+  min-width: 0;
+}
+.seg--3 button {
+  padding-left: 6px;
+  padding-right: 6px;
+  min-width: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+/* phones: three labels fit on one line from 360px up ("Stay upstairs" wrapped) */
+@media (max-width: 440px) {
+  .seg--3 {
+    gap: 2px;
+  }
+  .seg--3 button {
+    font-size: 14px;
+    padding-left: 4px;
+    padding-right: 4px;
+    letter-spacing: -0.01em;
+  }
+}
+.both,
+.slot-pick {
+  min-width: 0;
+}
+.both {
+  display: grid;
+  gap: 12px;
+}
+.both-q,
+.both-hint {
+  margin: 0 !important;
+  font-weight: 600;
+  font-size: 15px !important;
+}
+.both-hint {
+  font-weight: 400;
+  color: var(--muted);
+}
+.both-days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.both-days::-webkit-scrollbar {
+  display: none;
+}
+.both-day {
+  flex: 0 0 auto;
+  min-width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+}
+.both-day small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.both-day strong {
+  font-size: 15px;
+}
+.both-day em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.both-day[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+.both-day:disabled {
+  opacity: 0.45;
+}
+
+/* the "stay, event or both" note */
+.c-either {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+}
+.c-either .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.c-either strong {
+  font-weight: 600;
+}
+
+/* ---- review and send (the end of every booking) ------------------------ */
+.confirmed--send {
+  max-width: 640px;
+}
+.confirmed-note {
+  text-align: left;
+  font-size: 15px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 8px 0 20px;
+}
+.send-card {
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+.send-card-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.send-card-head > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.send-card-head small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.send-card-head strong {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.send-card-img {
+  width: 96px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+.send-sec {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.send-sec:last-child {
+  border-bottom: 0;
+}
+.send-sec h2 {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.send-sec dl {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.send-sec dl > div {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  gap: 10px;
+  font-size: 15px;
+}
+.send-sec dt {
+  color: var(--muted);
+}
+.send-sec dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* small phones: label above value, so an email or phone isn't split mid-word */
+@media (max-width: 360px) {
+  .send-sec dl {
+    gap: 10px;
+  }
+  .send-sec dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.send-msg {
+  margin: 10px 0 0 !important;
+  font-style: italic;
+  color: var(--muted);
+  font-size: 15px;
+}
+/* a receipt: nothing to tap, so no "more detail" underline on its lines */
+.send-card .price-line span:first-child {
+  text-decoration: none;
+}
+
+/* stay + event: each half with its own subtotal */
+.price-group {
+  padding: 4px 0 8px;
+  border-bottom: 1px dashed var(--line);
+  margin-bottom: 6px;
+}
+.price-group-head {
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding: 6px 0 2px;
+}
+.price-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* ---- hourly event rates: "/hr" sits small after the price -------------- */
+.c-rates td small {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 1px;
+}
+
+/* ---- the upstairs on Airbnb: a link card that previews the listing ------ */
+.c-airbnb {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 22px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  text-decoration: none;
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.c-airbnb:hover {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+.c-airbnb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.c-airbnb .c-airbnb-photo {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  height: 100%;
+}
+.c-airbnb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 18px;
+  min-width: 0;
+}
+.c-airbnb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.c-airbnb-title {
+  font-family: var(--font-head);
+  font-size: 19px;
+  line-height: 1.25;
+  margin-top: 4px;
+}
+.c-airbnb-meta,
+.c-airbnb-rating {
+  font-size: 14px;
+  color: var(--muted);
+}
+.c-airbnb-rating span {
+  color: var(--fg);
+}
+.c-airbnb-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+  font-size: 15px;
+}
+@media (min-width: 560px) {
+  .c-airbnb {
+    grid-template-columns: minmax(0, 42%) 1fr;
+  }
+  .c-airbnb .c-airbnb-photo {
+    aspect-ratio: auto;
+    min-height: 210px;
+  }
+  .c-airbnb-body {
+    justify-content: center;
+  }
+}
+
+/* ---- the wedding weekend package ---------------------------------------- */
+.c-wedding {
+  margin: 26px 0 6px;
+  padding: 20px 18px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+}
+.c-wedding > p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.c-wedding-kicker {
+  margin: 0 0 4px;
+  font-size: 12px !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.c-wedding h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-head);
+  font-size: 21px;
+  line-height: 1.25;
+}
+.c-wedding-price {
+  white-space: nowrap;
+  color: var(--accent);
+}
+.c-wedding-days {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.c-wedding-days li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.c-wedding-days strong {
+  font-size: 15px;
+}
+.c-wedding-ask {
+  margin-bottom: 0;
+  font-weight: 600;
+}
+.c-wedding-ask a {
+  color: inherit;
+}
+@media (min-width: 900px) {
+  .c-wedding-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- meet your hosts: the profile card (like the hosts' Airbnb card), and
+   their story and contact beside it ------------------------------------- */
+.c-host {
+  display: grid;
+  /* card and story side by side only when the section is wide enough */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px 32px;
+  align-items: start;
+}
+.c-host > .c-host-card {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.3fr) minmax(96px, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  padding: 22px 20px;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+.c-host-who {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.c-host-who strong {
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 1.2;
+  margin-top: 8px;
+}
+.c-host-who > span:last-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+/* the owners' faces fill the circle: the photo is zoomed on them */
+.c-host .c-host-photo {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.c-host .c-host-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(2.1);
+  transform-origin: 50% 27%;
+}
+.c-host-stats {
+  display: grid;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.c-host-stats > span {
+  display: grid;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.c-host-stats > span:last-child {
+  border-bottom: 0;
+}
+.c-host-stats b {
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.c-host-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.c-host-text .c-host-note {
+  margin: 0 0 10px !important;
+  line-height: 1.6;
+}
+.c-host-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+
+/* ---- photo viewer, laid out like Airbnb's: black, Close top left, the
+   count top center, the photo as large as fits with its caption under it,
+   outlined round arrows on desktop. Phones swipe (scroll-snap). ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #000;
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.lb-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(64px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+}
+.lb-close {
+  position: absolute;
+  left: 8px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  min-width: 40px;
+  justify-content: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.lb-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.lb-close:focus-visible,
+.lb-arrow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* phones: just the X, like Airbnb's app */
+.lb-close span {
+  display: none;
+}
+.lb-count {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.lb-track {
+  display: flex;
+  min-height: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.lb-track::-webkit-scrollbar {
+  display: none;
+}
+.lb-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 calc(24px + var(--safe-b));
+  min-width: 0;
+}
+.lb-slide img {
+  display: block;
+  /* fills the width like Airbnb's; contain keeps tall photos whole */
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 150px - env(safe-area-inset-top, 0px));
+  object-fit: contain;
+}
+.lb-slide figcaption {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 14px 16px 0;
+}
+.lb-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  width: 48px;
+  height: 48px;
+  margin-top: 32px; /* centered on the photo, below the top bar */
+  transform: translateY(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+.lb-arrow:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.lb-arrow.is-end {
+  opacity: 0;
+  pointer-events: none;
+}
+.lb-prev {
+  left: 24px;
+}
+.lb-next {
+  right: 24px;
+}
+@media (min-width: 768px) {
+  .lb-close {
+    left: 24px;
+    padding: 0 16px 0 12px;
+  }
+  .lb-close span {
+    display: inline;
+  }
+  .lb-slide {
+    padding: 8px 104px calc(40px + var(--safe-b));
+  }
+  .lb-slide img {
+    max-width: min(100%, 1100px);
+    max-height: calc(100dvh - 170px);
+  }
+  .lb-arrow {
+    display: grid;
+  }
+}

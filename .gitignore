@@ -1,0 +1,7 @@
+node_modules
+dist
+.netlify
+*.local
+qa/out
+qa/*.log
+.local

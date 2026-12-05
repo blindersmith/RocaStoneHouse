@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Historic Stone House · Roca, Nebraska</title>
+    <meta name="description" content="An 1879 stone blacksmith shop on Main Street in Roca, Nebraska. An event venue for up to 50 inside and 100+ with its two fenced patios, for parties, reunions, showers and wedding weekends." />
+    <meta name="theme-color" content="#3b3631" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!--og-->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Historic Stone House" />
+    <meta property="og:title" content="The Historic Stone House · Roca, Nebraska" />
+    <meta property="og:description" content="Built in 1879 as a blacksmith shop. Now an event venue on Main Street." />
+    <meta property="og:image" content="/stonehouse/photos/front-og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--/og-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Netlify Forms reads this at deploy time: the booking request email the
+         owner gets has these fields, in this order (src/lib/email.ts fills them). -->
+    <form name="booking-request" data-netlify="true" netlify-honeypot="company" hidden>
+      <input name="company" /><input name="subject" data-remove-prefix />
+      <input name="request" /><input name="booking" />
+      <textarea name="event"></textarea>
+      <textarea name="price"></textarea><textarea name="total"></textarea>
+      <input name="name" /><input type="email" name="email" /><input name="phone" />
+      <textarea name="message"></textarea>
+    </form>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

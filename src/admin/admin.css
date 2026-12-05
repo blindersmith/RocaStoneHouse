@@ -1,0 +1,481 @@
+/* The bookings desk: the Classic Listing's look (Inter, white, rose accent,
+   rounded cards), laid out for working through requests on a phone or a desk. */
+
+.v-admin {
+  padding-bottom: 48px;
+  background: #f7f7f7;
+}
+.a-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.a-top-in {
+  max-width: 1080px;
+  margin: 0 auto;
+  height: 60px;
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.a-top-title {
+  font-size: 17px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.a-top-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.a-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+.a-icon-btn svg {
+  flex: none;
+}
+.a-icon-btn:hover {
+  background: var(--surface-2);
+}
+/* the site check button, in the same light pill as the header's others */
+.qa-bug.a-bug {
+  min-width: 44px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #222;
+}
+.qa-bug.a-bug:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.a-error,
+.a-loading {
+  max-width: 1080px;
+  margin: 16px auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* sign in */
+.a-signin-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px var(--gutter);
+}
+.a-signin {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px 24px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  display: grid;
+  gap: 14px;
+}
+.a-signin h1 {
+  font-size: 26px;
+  margin: 8px 0 0;
+}
+.a-signin p {
+  margin: 0;
+}
+.a-signin .btn-primary {
+  width: 100%;
+}
+.a-keep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.a-keep input {
+  width: 18px;
+  height: 18px;
+  accent-color: #222;
+}
+
+/* desk */
+.a-wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px var(--gutter) 0;
+}
+.a-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.a-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  min-width: 0;
+}
+.a-tile strong {
+  font-size: 22px;
+  line-height: 1.1;
+}
+.a-tile span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.a-tile[aria-pressed='true'] {
+  border-color: #222;
+  box-shadow: 0 0 0 1px #222;
+}
+.a-tile--new strong {
+  color: #d9435a;
+}
+.a-tile--booked strong {
+  color: #1f7a3d;
+}
+.a-tools {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+.a-search {
+  position: relative;
+  display: block;
+}
+.a-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px 10px 42px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+.a-search input:focus {
+  outline: none;
+  border-color: #222;
+  box-shadow: 0 0 0 1px #222;
+}
+.a-search-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.a-tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.a-kind {
+  flex: 1 1 320px;
+}
+.a-kind button {
+  font-size: 14px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.a-select select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: #fff;
+}
+.a-count {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 10px 2px;
+}
+.a-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--muted);
+  padding: 48px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.a-list {
+  display: grid;
+  gap: 12px;
+}
+
+/* a request */
+.a-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.a-card--new {
+  border-left-color: #d9435a;
+}
+.a-card--contacted {
+  border-left-color: #c58a1a;
+}
+.a-card--booked {
+  border-left-color: #1f7a3d;
+}
+.a-card--declined {
+  opacity: 0.75;
+}
+.a-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+}
+.a-pill {
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f2f2f2;
+}
+.a-pill--new {
+  background: #fde8eb;
+  color: #b0283f;
+}
+.a-pill--contacted {
+  background: #fdf1d8;
+  color: #8a5a00;
+}
+.a-pill--booked {
+  background: #e3f4e8;
+  color: #1f7a3d;
+}
+.a-kind-tag {
+  font-weight: 600;
+}
+.a-ref {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  color: var(--muted);
+}
+.a-when {
+  margin-left: auto;
+  color: var(--muted);
+}
+.a-card-main {
+  display: grid;
+  gap: 10px;
+}
+.a-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.a-who strong {
+  font-size: 17px;
+}
+.a-who span {
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.a-what p {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.a-what .icon {
+  flex: none;
+  margin-top: 2px;
+  color: #d9435a;
+}
+.a-money {
+  color: var(--muted);
+}
+.a-money strong {
+  color: var(--fg);
+}
+.a-contact,
+.a-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.a-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #222;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  color: #222;
+}
+.a-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.a-btn:disabled {
+  opacity: 0.4;
+}
+.a-btn--ghost {
+  border-color: var(--line);
+}
+.a-status {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.a-status .btn-primary {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.a-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.a-confirm span {
+  flex: 1 1 100%;
+  font-weight: 600;
+}
+.a-details {
+  display: grid;
+  gap: 10px;
+  background: #fafafa;
+  border-radius: 10px;
+  padding: 12px;
+}
+.a-details dl {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 14px;
+}
+.a-details dt {
+  color: var(--muted);
+}
+.a-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.a-message {
+  margin: 0;
+  font-style: italic;
+  font-size: 15px;
+}
+.a-details .a-btn {
+  justify-self: start;
+}
+
+@media (max-width: 600px) {
+  /* three over two, so every label fits at 320px */
+  .a-tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .a-tile {
+    grid-column: span 2;
+    padding: 10px 12px;
+  }
+  .a-tile:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .a-top-title {
+    display: none;
+  }
+  .a-icon-btn span {
+    font-size: 13px;
+  }
+  /* Refresh shows just its icon; its aria-label still names it */
+  .a-refresh span {
+    display: none;
+  }
+  .a-refresh {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .a-status > * {
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 760px) {
+  .v-admin {
+    --gutter: 32px;
+  }
+  .a-card {
+    padding: 18px 20px;
+  }
+  .a-card-main {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 20px;
+  }
+}
+
+.a-icon-btn {
+  white-space: nowrap;
+}
+
+/* phones: Email, Call, Text, Details share one row */
+@media (max-width: 600px) {
+  .a-contact {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .a-contact .a-btn {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 360px) {
+  .a-contact .a-btn svg {
+    display: none;
+  }
+}
+
+/* the narrowest phones: logo, check, refresh and sign out on one line */
+@media (max-width: 360px) {
+  .a-top-in {
+    gap: 6px;
+  }
+  .a-top .l-logo {
+    font-size: 18px;
+  }
+  .a-top .l-logo svg {
+    display: none;
+  }
+  .a-icon-btn {
+    padding: 0 10px;
+  }
+}
