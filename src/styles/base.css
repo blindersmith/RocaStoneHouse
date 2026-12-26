@@ -1788,6 +1788,8 @@ textarea {
 }
 .c-wedding-ask a {
   color: inherit;
+  /* The email and the phone number each stay whole on one line. */
+  white-space: nowrap;
 }
 @media (min-width: 900px) {
   .c-wedding-days {

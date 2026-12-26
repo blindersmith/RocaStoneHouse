@@ -161,8 +161,9 @@ export function WeddingDetails({ className = '' }: { className?: string }) {
         <p key={p}>{p}</p>
       ))}
       <p className="c-wedding-ask">
-        To book the wedding weekend, call <a href={phoneHref}>{phone}</a> or email{' '}
-        <a href={`mailto:${email}?subject=${encodeURIComponent('Wedding weekend package')}`}>{email}</a>.
+        To book the wedding weekend, email{' '}
+        <a href={`mailto:${email}?subject=${encodeURIComponent('Wedding weekend package')}`}>{email}</a> or call{' '}
+        <a href={phoneHref}>{phone}</a>.
       </p>
     </div>
   );
