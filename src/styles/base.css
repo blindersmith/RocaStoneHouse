@@ -1788,8 +1788,15 @@ textarea {
 }
 .c-wedding-ask a {
   color: inherit;
-  /* The email and the phone number each stay whole on one line. */
+  /* The email and the phone number each stay whole, never split. */
   white-space: nowrap;
+}
+/* The email starts its own line with the phone beside it; on a screen too
+   narrow for both, the phone moves to the line below. */
+.c-wedding-contact {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25em;
 }
 @media (min-width: 900px) {
   .c-wedding-days {
